@@ -64,7 +64,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .brand .tag{font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
 nav.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
 nav.tabs a{text-decoration:none;color:var(--muted);padding:6px 14px;border-radius:999px;font-weight:600;font-size:.9rem}
-nav.tabs a[aria-current="page"]{background:var(--ink);color:var(--bg)}
+nav.tabs a[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
 .sync{font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:6px}
 .sync i{width:7px;height:7px;border-radius:50%;background:var(--go);display:inline-block}
 .sync.cloud i{background:var(--go)}
@@ -86,7 +86,7 @@ input[type=text],input[type=number],input[type=search],select,textarea{backgroun
 textarea{resize:vertical;min-height:64px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:5px 12px;font-size:.84rem;cursor:pointer;font-weight:500}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .seg{display:inline-flex;align-self:flex-start;max-width:100%;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border:0;background:var(--surface);padding:7px 13px;cursor:pointer;font-weight:600;font-size:.88rem;color:var(--muted)}
 .seg button+button{border-left:1px solid var(--line)}
@@ -283,6 +283,17 @@ ol.tight,ul.tight{margin:8px 0 0;padding-left:20px;display:grid;gap:4px;font-siz
 .totals .v{font-family:var(--f-display);font-weight:800;font-size:1.8rem;line-height:1.1;margin-top:2px}
 .totals .v small{font-size:.5em;color:var(--muted);font-weight:600}
 .totals .sub{font-size:.8rem;color:var(--muted);margin-top:4px}
+.gear{order:3;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.gear[aria-current="page"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.sync{order:2}
+@media (max-width:760px){.top{flex-wrap:nowrap}.sync span{display:none}.sync{margin-left:auto}}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:12px}
+.sw{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);cursor:pointer;font-weight:600;font-size:.84rem}
+.sw i{width:38px;height:38px;border-radius:50%;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.sw[aria-pressed="true"] i{outline:3px solid var(--surface);outline-offset:-6px}
+.preview{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.preview .mini{width:56px;aspect-ratio:3/4;border-radius:6px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--f-display);font-weight:800;font-size:1.5rem}
 .notice{font-size:.84rem;background:var(--warn-soft);color:var(--ink);border-radius:8px;padding:8px 12px;margin-bottom:16px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -299,6 +310,7 @@ ol.tight,ul.tight{margin:8px 0 0;padding-left:20px;display:grid;gap:4px;font-siz
       <a href="#bank" data-v="bank">Bank</a>
       <a href="#guide" data-v="guide">Guide</a>
     </nav>
+    <a href="#prefs" class="gear" id="gear" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
     <div class="sync" id="sync"><i></i><span>Saved on this device</span></div>
   </header>
 
@@ -338,6 +350,24 @@ ol.tight,ul.tight{margin:8px 0 0;padding-left:20px;display:grid;gap:4px;font-siz
     </div>
 
     <div class="stack" id="work"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="view-prefs" hidden>
+    <h2>Settings</h2>
+    <div class="panel" style="margin-top:14px">
+      <h3>Color</h3>
+      <p class="muted" style="font-size:.88rem;margin-top:4px">Changes buttons, the timer and charts. The green, amber and red time signals stay the same so they always mean the same thing.</p>
+      <div class="swatches" id="swatches"></div>
+      <div class="preview" aria-hidden="true"><span class="mini">7</span><span class="btn primary">Start speaking</span><span class="chip" aria-pressed="true" style="background:var(--accent-soft);color:var(--accent);border-color:transparent">Selected</span></div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h3>Appearance</h3>
+      <p class="muted" style="font-size:.88rem;margin-top:4px">System follows your phone's light or dark setting.</p>
+      <div class="seg" role="group" aria-label="Appearance" id="modeSeg" style="margin-top:10px">
+        <button type="button" data-mode="system">System</button><button type="button" data-mode="light">Light</button><button type="button" data-mode="dark">Dark</button>
+      </div>
+    </div>
   </section>
 
   <!-- PROMPTS -->
@@ -681,7 +711,7 @@ const usedSet = () => new Set(all("session").map(x => x.prompt).filter(Boolean))
 let setTimer = null, pendingSettings = null;
 function setSetting(patch){
   pendingSettings = Object.assign(settings(), pendingSettings || {}, patch, {kind:"settings"});
-  store.items.set("settings", pendingSettings); renderAll();
+  store.items.set("settings", pendingSettings); saveLocal(); renderAll();
   clearTimeout(setTimer); setTimer = setTimeout(() => { const v = pendingSettings; pendingSettings = null; put("settings", v); }, 500);
 }
 
@@ -1155,21 +1185,57 @@ $("#libDraw").onclick = () => { if (R.phase !== "idle" && R.phase !== "done") { 
   const full = Object.values(byTheme).filter(a => a.length >= 3);
   draw(full.length ? pick(full) : list); };
 
+/* ---------- appearance ---------- */
+const PALETTE = [
+ {id:"cobalt", name:"Cobalt", l:"#2C49D6", d:"#8096FF"},
+ {id:"sky", name:"Sky", l:"#1F72B8", d:"#6CB8F5"},
+ {id:"teal", name:"Teal", l:"#0C7A80", d:"#45C9CF"},
+ {id:"emerald", name:"Emerald", l:"#13825A", d:"#4CD69A"},
+ {id:"lime", name:"Lime", l:"#557D10", d:"#A6D64A"},
+ {id:"amber", name:"Amber", l:"#A86400", d:"#F5B13D"},
+ {id:"coral", name:"Coral", l:"#CC4A22", d:"#FF8A65"},
+ {id:"crimson", name:"Crimson", l:"#C2263B", d:"#FF6F7E"},
+ {id:"magenta", name:"Magenta", l:"#B82B74", d:"#FF7AB8"},
+ {id:"violet", name:"Violet", l:"#6A3FD1", d:"#A88BFF"},
+ {id:"slate", name:"Slate", l:"#46536A", d:"#A7B4C8"},
+ {id:"graphite", name:"Graphite", l:"#1F2433", d:"#E4E7EE"}
+];
+const accentStyle = document.createElement("style"); accentStyle.id = "accentStyle"; document.body.appendChild(accentStyle);
+function applyAppearance(){
+  const s = settings(), c = PALETTE.find(x => x.id === s.accent) || PALETTE[0];
+  const dark = `--accent:${c.d};--accent-ink:#0D111D;--accent-soft:color-mix(in srgb, ${c.d} 20%, #161B2A)`;
+  accentStyle.textContent = `:root{--accent:${c.l};--accent-ink:#FFFFFF;--accent-soft:color-mix(in srgb, ${c.l} 13%, #FFFFFF)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){${dark}}}
+:root[data-theme="dark"]{${dark}}`;
+  const m = s.themeMode || "system", root = document.documentElement;
+  if (m === "system") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", m);
+}
+function renderPrefs(){
+  const s = settings();
+  $("#swatches").innerHTML = PALETTE.map(c => `<button type="button" class="sw" data-acc="${c.id}" aria-pressed="${(s.accent || "cobalt") === c.id}"><i style="background:${c.l}"></i>${esc(c.name)}</button>`).join("");
+  document.querySelectorAll("#modeSeg [data-mode]").forEach(b => b.setAttribute("aria-pressed", (s.themeMode || "system") === b.dataset.mode));
+}
+$("#swatches").addEventListener("click", e => { const b = e.target.closest("[data-acc]"); if (b) setSetting({accent:b.dataset.acc}); });
+$("#modeSeg").addEventListener("click", e => { const b = e.target.closest("[data-mode]"); if (b) setSetting({themeMode:b.dataset.mode}); });
+
 /* ---------- render all ---------- */
 function renderAll(){
+  applyAppearance();
   const v = currentView();
+  if (v === "prefs") renderPrefs();
   if (v === "progress") renderProgress();
   if (v === "bank") renderBank();
   if (v === "prompts") renderLibrary();
   if (v === "round" && R.phase === "idle") renderWork();
   paintClock();
 }
-const VIEWS = ["round","prompts","progress","bank","guide"];
+const VIEWS = ["round","prompts","progress","bank","guide","prefs"];
 function currentView(){ const h = location.hash.slice(1); return VIEWS.includes(h) ? h : "round"; }
 function route(){
   const v = currentView();
   VIEWS.forEach(x => $("#view-" + x).hidden = x !== v);
   document.querySelectorAll("nav.tabs a").forEach(a => a.dataset.v === v ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
+  v === "prefs" ? $("#gear").setAttribute("aria-current","page") : $("#gear").removeAttribute("aria-current");
   renderAll(); renderControls();
 }
 
