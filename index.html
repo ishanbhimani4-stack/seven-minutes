@@ -336,7 +336,7 @@ ol.tight,ul.tight{margin:8px 0 0;padding-left:20px;display:grid;gap:4px;font-siz
       <button class="btn primary" type="button" id="libDraw">Draw 3 from this list</button>
     </div>
     <div class="libbar">
-      <input type="search" id="libQ" placeholder="Search prompts, authors, films" autocomplete="off">
+      <input type="search" id="libQ" placeholder="Search prompts, people, films (try “Dolly”)" autocomplete="off">
       <select id="libTheme" aria-label="Theme"></select>
       <label class="tog"><input type="checkbox" id="libUnused">Hide ones I've used</label>
     </div>
@@ -593,11 +593,23 @@ const CHECKS = ["Ask the judge which time signals they will give","Assume the cl
 
 /* normalize the built-in starter set; the full library replaces it once prompts.json loads */
 let ALL = [];
+const CAT_ORDER = ["Quotes","Objects","Feelings","Abstract words","People","Events & inventions","Stories & myths","Questions"];
+const TYPE_CAT = {quote:"Quotes", object:"Objects", word:"Abstract words", person:"People", event:"Events & inventions", story:"Stories & myths", question:"Questions"};
+let PCATS = [];
 function setLibrary(records){
   const by = new Map();
-  ALL = records.map(r => ({t:r.t, by:r.by || "", type:r.ty, theme:r.th}));
-  ALL.forEach(p => { if (!by.has(p.theme)) by.set(p.theme, {name:p.theme, type:p.type, items:[]}); by.get(p.theme).items.push(p); });
+  ALL = records.map(r => ({t:r.t, by:r.by || "", type:r.ty, theme:r.th, cat:r.c || TYPE_CAT[r.ty] || "Abstract words"}));
+  ALL.forEach(p => { if (!by.has(p.theme)) by.set(p.theme, {name:p.theme, type:p.type, cat:p.cat, items:[]}); by.get(p.theme).items.push(p); });
   THEMES = [...by.values()];
+  PCATS = CAT_ORDER.filter(c => THEMES.some(t => t.cat === c));
+}
+const themesIn = c => THEMES.filter(t => c === "Any" || t.cat === c);
+function themeOptions(cat, cur, anyLabel){
+  const groups = (cat === "Any" ? PCATS : [cat]).map(c => {
+    const ts = THEMES.filter(t => t.cat === c);
+    return `<optgroup label="${esc(c)}">${ts.map(t => `<option value="${esc(t.name)}" ${cur===t.name ? "selected" : ""}>${esc(t.name)} (${t.items.length})</option>`).join("")}</optgroup>`;
+  }).join("");
+  return `<option value="Random" ${cur==="Random" ? "selected" : ""}>${esc(anyLabel)}</option>` + groups;
 }
 setLibrary(THEMES.flatMap(th => th.items.map(it => ({t:it.t, by:it.by, ty:th.type, th:th.name}))));
 let libLoaded = false;
@@ -687,7 +699,7 @@ function beep(freq=880, dur=.12, n=1){
 }
 
 /* ---------- round state ---------- */
-const R = { phase:"idle", mode:"round", theme:"Mixed", drawn:[], chosen:null, t0:0, speechAt:null, endAt:null, structId:"3x1",
+const R = { phase:"idle", mode:"round", theme:"Random", cat:"Any", drawn:[], chosen:null, t0:0, speechAt:null, endAt:null, structId:"3x1",
   thesis:"", agd:"", ex:["","",""], showOutline:false, scores:{org:0,ana:0,del:0}, notes:"", confirmQuit:false, lastBeep:-1, wake:null };
 const T = () => settings().format;
 const prepTarget = () => WEEKS[settings().week-1].p;
@@ -696,7 +708,11 @@ function elapsed(){ if (R.phase === "idle") return 0; if (R.phase === "done") re
 
 function draw(pool){
   let src = Array.isArray(pool) ? pool : null;
-  if (!src){ const th = (R.theme !== "Mixed" && THEMES.find(t => t.name === R.theme)) || pick(THEMES); src = th.items; }
+  if (!src){
+    let th = R.theme !== "Random" && THEMES.find(t => t.name === R.theme);
+    if (!th){ const c = R.cat !== "Any" && PCATS.includes(R.cat) ? R.cat : pick(PCATS); th = pick(themesIn(c)); }
+    src = th.items;
+  }
   if (settings().skipUsed){ const u = usedSet(), f = src.filter(p => !u.has(p.t)); if (f.length >= 3) src = f; }
   R.drawn = shuffle(src).slice(0,3);
   if (!R.drawn.length) return;
@@ -856,15 +872,19 @@ function renderWork(){
         <button type="button" data-m="round" aria-pressed="${R.mode==="round"}">Full round</button>
         <button type="button" data-m="rep" aria-pressed="${R.mode==="rep"}">Prep-only rep</button></div>
         <p class="muted" style="font-size:.85rem">${R.mode === "round" ? "Prep and speak on one " + fmt(T()) + " clock, then score yourself." : "Draw, prep, say the thesis and roadmap aloud, stop. Trains speed of thesis and structure."}</p></div>
-      <div class="field"><label for="themeSel">Theme</label>
-        <select id="themeSel">${["Mixed", ...THEMES.map(t => t.name)].map(n => { const th = THEMES.find(t => t.name === n);
-          return `<option value="${esc(n)}" ${R.theme===n ? "selected" : ""}>${esc(n)} (${th ? th.items.length : ALL.length})</option>`; }).join("")}</select>
-        <p class="muted" style="font-size:.85rem">NSDA rounds are themed: all three prompts come from one subject area. ${ALL.length.toLocaleString()} prompts${libLoaded ? "" : " in the starter set"}; or <a href="#prompts">pick one from the library</a>.</p></div>
+      <div class="two">
+        <div class="field"><label for="catSel">Category</label>
+          <select id="catSel"><option value="Any" ${R.cat==="Any" ? "selected" : ""}>Any category</option>${PCATS.map(c => `<option value="${esc(c)}" ${R.cat===c ? "selected" : ""}>${esc(c)} (${themesIn(c).length} themes)</option>`).join("")}</select></div>
+        <div class="field"><label for="themeSel">Theme</label>
+          <select id="themeSel">${themeOptions(R.cat, R.theme, R.cat === "Any" ? "Random theme" : "Random " + R.cat.toLowerCase() + " theme")}</select></div>
+      </div>
+      <p class="muted" style="font-size:.85rem;margin-top:-6px">Like a real round, all three prompts come from one theme, such as three Dolly Parton quotes or three everyday objects. ${ALL.length.toLocaleString()} prompts in ${THEMES.length} themes${libLoaded ? "" : " (starter set)"}; or <a href="#prompts">pick one from the library</a>.</p>
       <label class="tog"><input type="checkbox" id="skipUsed" ${s.skipUsed ? "checked" : ""}>Skip prompts I've already practiced</label>
       <div class="hint"><b>This week:</b> ${esc(WEEKS[s.week-1].txt)}</div>
     </div>
     ${todayCard()}`;
     w.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { R.mode = b.dataset.m; renderWork(); });
+    $("#catSel").onchange = e => { R.cat = e.target.value; R.theme = "Random"; renderWork(); };
     $("#themeSel").onchange = e => { R.theme = e.target.value; };
     $("#skipUsed").onchange = e => setSetting({skipUsed:e.target.checked});
     return;
@@ -1080,12 +1100,13 @@ function openEx(id){
 let libN = 60;
 function libFiltered(){
   const q = $("#libQ").value.trim().toLowerCase(), th = $("#libTheme").value, hide = $("#libUnused").checked, u = hide ? usedSet() : null;
-  return ALL.filter(p => (th === "All" || p.theme === th) && (!q || (p.t + " " + p.by + " " + p.theme).toLowerCase().includes(q)) && (!u || !u.has(p.t)));
+  const cat = th.startsWith("cat:") ? th.slice(4) : null;
+  return ALL.filter(p => (th === "All" || (cat ? p.cat === cat : p.theme === th)) && (!q || (p.t + " " + p.by + " " + p.theme).toLowerCase().includes(q)) && (!u || !u.has(p.t)));
 }
 function renderLibrary(){
   const sel = $("#libTheme"), cur = sel.value || "All";
-  const opts = ["All", ...THEMES.map(t => t.name)];
-  if (sel.options.length !== opts.length) sel.innerHTML = opts.map(n => `<option value="${esc(n)}">${n === "All" ? "All themes" : esc(n)}</option>`).join("");
+  const opts = ["All", ...PCATS.flatMap(c => ["cat:" + c, ...THEMES.filter(t => t.cat === c).map(t => t.name)])];
+  if (sel.options.length !== opts.length) sel.innerHTML = `<option value="All">All themes</option>` + PCATS.map(c => `<optgroup label="${esc(c)}"><option value="cat:${esc(c)}">All ${esc(c.toLowerCase())}</option>${THEMES.filter(t => t.cat === c).map(t => `<option value="${esc(t.name)}">${esc(t.name)} (${t.items.length})</option>`).join("")}</optgroup>`).join("");
   sel.value = opts.includes(cur) ? cur : "All";
   const list = libFiltered(), u = usedSet();
   $("#libCount").textContent = ALL.length.toLocaleString() + " prompts in " + THEMES.length + " themes" + (list.length !== ALL.length ? " · " + list.length.toLocaleString() + " match" : "");
@@ -1099,7 +1120,10 @@ function renderLibrary(){
 $("#libList").addEventListener("click", e => { const b = e.target.closest("[data-pi]"); if (!b) return; if (R.phase !== "idle" && R.phase !== "done") { location.hash = "round"; return; } startWith(ALL[+b.dataset.pi]); });
 ["libQ","libTheme","libUnused"].forEach(id => $("#" + id).addEventListener(id === "libQ" ? "input" : "change", () => { libN = 60; renderLibrary(); }));
 $("#libMore").onclick = () => { libN += 60; renderLibrary(); };
-$("#libDraw").onclick = () => { if (R.phase !== "idle" && R.phase !== "done") { location.hash = "round"; return; } R.theme = $("#libTheme").value === "All" ? "Mixed" : $("#libTheme").value; draw(libFiltered()); };
+$("#libDraw").onclick = () => { if (R.phase !== "idle" && R.phase !== "done") { location.hash = "round"; return; }
+  const list = libFiltered(), byTheme = {}; list.forEach(p => (byTheme[p.theme] = byTheme[p.theme] || []).push(p));
+  const full = Object.values(byTheme).filter(a => a.length >= 3);
+  draw(full.length ? pick(full) : list); };
 
 /* ---------- render all ---------- */
 function renderAll(){
