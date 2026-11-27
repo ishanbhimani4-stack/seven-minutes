@@ -273,6 +273,10 @@ ol.tight,ul.tight{margin:8px 0 0;padding-left:20px;display:grid;gap:4px;font-siz
   input[type=text],input[type=number],input[type=search],select,textarea{font-size:16px}
 }
 .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);text-align:center;font-size:.8rem;color:var(--muted)}
+.rate{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.rate button{border:1px solid var(--line);background:var(--surface2);border-radius:6px;padding:9px 0;font-weight:600;cursor:pointer;font-family:var(--f-mono);font-variant-numeric:tabular-nums;min-width:0}
+.rate button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.rate-ends{display:flex;justify-content:space-between;font-size:.76rem;color:var(--muted);margin-top:4px}
 .notice{font-size:.84rem;background:var(--warn-soft);color:var(--ink);border-radius:8px;padding:8px 12px;margin-bottom:16px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -584,8 +588,20 @@ const STRUCTS = [
  {id:"pcs",name:"Problem / Cause / Solution",pts:["Problem","Cause","Solution"],best:"Persuasive, call-to-action theses"},
  {id:"mrl",name:"Myth / Reality / Lesson",pts:["Myth","Reality","Lesson"],best:"Qualified or disagree theses"},
  {id:"mey",name:"Lessons for me / for you",pts:["Lesson for me","Lesson for you"],best:"Emergency fallback"},
- {id:"acr",name:"Acronym roadmap",pts:["Letter 1","Letter 2","Letter 3"],best:"Memorable previews, if it comes naturally"}
+ {id:"acr",name:"Acronym roadmap",pts:["Letter 1","Letter 2","Letter 3"],best:"Memorable previews, if it comes naturally"},
+ {id:"other",name:"Other",pts:[],best:"Your own structure, with free notes"}
 ];
+const STRUCT_HOW = {
+ "3x1":"Three separate points with one example each. The steadiest way to fill the time: about 1:20 per point.",
+ "2x2":"Two points with two examples each. Go deeper rather than wider, and compare the two examples inside each point.",
+ "ppf":"Past: where the idea came from. Present: where it shows up today. Future: what happens next, or what should.",
+ "psg":"Widen the circle each point: what it means for one person, then a community, then the world.",
+ "pcs":"What's wrong, why it happens, and what to do about it. Ends naturally on a call to action.",
+ "mrl":"What people assume, what's actually true, and what we should take from the gap. Good when you disagree with or qualify the prompt.",
+ "mey":"A personal story and what it taught you, then how the audience can use the same lesson. A solid fallback when you're stuck.",
+ "acr":"Each letter of a short word is one point. Only worth it if the word comes to you quickly.",
+ "other":"No set structure. Organize it your own way and jot whatever helps below."
+};
 const CATS = ["History","Science & medicine","Current events","Personal & community","Culture & heritage","Sports","Business & innovation","Literature & film"];
 const WEEKS = [{p:120,g:1,txt:"2:00 prep, five full rounds this week. Build your first 20 bank entries. Memorize three structures."},
  {p:105,g:1,txt:"1:45 prep, one round a day. Add prep-only reps between classes. Bank to 35 entries."},
@@ -676,7 +692,7 @@ function beep(freq=880, dur=.12, n=1){
 }
 
 /* ---------- round state ---------- */
-const R = { phase:"idle", mode:"round", theme:"Random", cat:"Any", drawn:[], chosen:null, t0:0, speechAt:null, endAt:null, structId:"3x1",
+const R = { phase:"idle", mode:"round", theme:"Random", cat:"Any", drawn:[], chosen:null, t0:0, speechAt:null, endAt:null, structId:"other", free:"", rel:0,
   thesis:"", agd:"", ex:["","",""], showOutline:false, scores:{org:0,ana:0,del:0}, notes:"", confirmQuit:false, lastBeep:-1, wake:null };
 const T = () => settings().format;
 const prepTarget = () => WEEKS[settings().week-1].p;
@@ -695,7 +711,7 @@ function draw(pool){
   if (!R.drawn.length) return;
   if (location.hash !== "#round" && location.hash !== "") location.hash = "round";
   R.chosen = null; R.phase = "choose"; R.t0 = performance.now(); R.speechAt = null; R.endAt = null;
-  R.thesis = ""; R.agd = ""; R.ex = ["","",""]; R.scores = {org:0,ana:0,del:0}; R.notes = ""; R.lastBeep = 0; R.confirmQuit = false; R.showOutline = false;
+  R.thesis = ""; R.agd = ""; R.ex = ["","",""]; R.free = ""; R.rel = 0; R.scores = {org:0,ana:0,del:0}; R.notes = ""; R.lastBeep = 0; R.confirmQuit = false; R.showOutline = false;
   beep(660,.08);
   try { navigator.wakeLock && navigator.wakeLock.request("screen").then(l => R.wake = l).catch(()=>{}); } catch(e){}
   renderWork(); renderControls(); tick();
@@ -718,8 +734,8 @@ function saveRound(){
   put(id, {kind:"session", type:R.mode, ts, date:dayKey(ts), theme:R.chosen ? R.chosen.theme : "", prompt:R.chosen ? R.chosen.t : "",
     by:R.chosen && R.chosen.by || "", promptType:R.chosen ? R.chosen.type : "", prepSec:Math.round(prep),
     speechSec:R.mode === "rep" ? 0 : Math.round(R.endAt - R.speechAt), totalSec:Math.round(R.endAt), format:T(), target:prepTarget(),
-    structure:st ? st.name : "", thesis:R.thesis, agd:R.agd, examples:R.ex.slice(0, st ? st.pts.length : 3).filter(Boolean),
-    scores:R.mode === "rep" ? null : R.scores, notes:R.notes});
+    structure:st && st.id !== "other" ? st.name : "", thesis:R.thesis, agd:R.agd, examples:R.ex.slice(0, st ? st.pts.length : 3).filter(Boolean),
+    prepNotes:R.free, relative:R.rel || null, scores:R.mode === "rep" ? null : R.scores, notes:R.notes});
   reset();
   flash("Saved to your practice log.");
 }
@@ -832,10 +848,11 @@ document.addEventListener("click", e => {
 function promptHTML(p){ return `<div class="q">${p.by ? "“" + esc(p.t) + "”" : esc(p.t)}</div>${p.by ? `<div class="by">— ${esc(p.by)}</div>` : ""}`; }
 function bankList(){ return `<datalist id="bankDl">${all("example").map(x => `<option value="${esc(x.title)}"></option>`).join("")}</datalist>`; }
 function speechMap(){
-  const st = STRUCTS.find(s => s.id === R.structId), t = T(), S = R.speechAt;
-  const introEnd = S + 30, C = t - 60, n = st.pts.length, per = Math.max(20, (C - introEnd)/n);
+  const st = STRUCTS.find(s => s.id === R.structId) || STRUCTS[STRUCTS.length-1], t = T(), S = R.speechAt;
+  const introEnd = S + 30, C = t - 60, n = st.pts.length, per = Math.max(20, (C - introEnd)/(n || 1));
   const rows = [{a:S,b:introEnd,l:"Introduction",s:"AGD, read the prompt, thesis, roadmap" + (R.agd ? " · " + R.agd : "")}];
-  st.pts.forEach((p,i) => rows.push({a:introEnd+per*i, b:introEnd+per*(i+1), l:p, s:R.ex[i] || "Example, then analysis tied to the thesis"}));
+  if (n) st.pts.forEach((p,i) => rows.push({a:introEnd+per*i, b:introEnd+per*(i+1), l:p, s:R.ex[i] || "Example, then analysis tied to the thesis"}));
+  else rows.push({a:introEnd, b:C, l:"Body", s:R.free || "Your points, each with an example and analysis"});
   rows.push({a:C, b:t-10, l:"Conclusion", s:"Prompt, thesis, review, callback"});
   rows.push({a:t-10, b:t+600, l:"Buffer / grace", s:"Done by " + fmt(t)});
   return `<ul class="map">${rows.map(r => `<li data-a="${r.a}" data-b="${r.b}"><span class="mono">${fmt(r.a)}</span><div><div class="lbl">${esc(r.l)}</div>${R.showOutline ? `<div class="sm">${esc(r.s)}</div>` : ""}</div></li>`).join("")}</ul>`;
@@ -877,16 +894,17 @@ function renderWork(){
     return;
   }
   if (R.phase === "prep"){
-    const st = STRUCTS.find(x => x.id === R.structId), h = HINTS[R.chosen.type];
+    const st = STRUCTS.find(x => x.id === R.structId) || STRUCTS[STRUCTS.length-1];
     const tg = prepTarget();
     const bench = [[0,10,"Pick a prompt"],[10,30,"Thesis + structure"],[30,60,"One example per point"],[60,75,"Attention-getter"],[75,90,"Run the roadmap, stand"]]
       .map(([a,b,l]) => [a*tg/90, b*tg/90, l]);
     w.innerHTML = `<div class="panel stack">
       <div class="chosen">${promptHTML(R.chosen)}</div>
-      <div class="hint"><b>${esc(h[0])}:</b> ${esc(h[1])} Agree, disagree or qualify, and say which.</div>
       <div class="field"><label for="pThesis">Thesis, one sentence</label><input type="text" id="pThesis" value="${esc(R.thesis)}" placeholder="What this tells us is…" autocomplete="off"></div>
-      <div class="field"><label>Structure</label><div class="chips">${STRUCTS.map(x => `<button type="button" class="chip" data-s="${x.id}" aria-pressed="${x.id===R.structId}">${esc(x.name)}</button>`).join("")}</div></div>
-      <div class="pts">${st.pts.map((p,i) => `<div class="field"><label for="pEx${i}">${esc(p)}: example</label><input type="text" id="pEx${i}" list="bankDl" data-x="${i}" value="${esc(R.ex[i]||"")}" placeholder="From your bank, different category each" autocomplete="off"></div>`).join("")}</div>
+      <div class="field"><label>Structure (optional, pick any or none)</label><div class="chips">${STRUCTS.map(x => `<button type="button" class="chip" data-s="${x.id}" aria-pressed="${x.id===st.id}">${esc(x.name)}</button>`).join("")}</div></div>
+      <div class="hint"><b>${esc(st.name)}:</b> ${esc(STRUCT_HOW[st.id] || st.best)}</div>
+      ${st.pts.length ? `<div class="pts">${st.pts.map((p,i) => `<div class="field"><label for="pEx${i}">${esc(p)}: example</label><input type="text" id="pEx${i}" list="bankDl" data-x="${i}" value="${esc(R.ex[i]||"")}" placeholder="From your bank, different category each" autocomplete="off"></div>`).join("")}</div>`
+        : `<div class="field"><label for="pFree">Notes</label><textarea id="pFree" rows="6" placeholder="Points, examples, anything that helps">${esc(R.free)}</textarea></div>`}
       <div class="field"><label for="pAgd">Attention-getter (the conclusion calls back to it)</label><input type="text" id="pAgd" value="${esc(R.agd)}" autocomplete="off"></div>
       ${bankList()}
       <p class="muted" style="font-size:.82rem">A practice scratchpad. In a real round you speak with no notes.</p>
@@ -894,7 +912,7 @@ function renderWork(){
     <div class="panel"><h3>Prep benchmarks, scaled to your ${fmt(tg)} target</h3>
       <ul class="bench" style="margin-top:10px">${bench.map(([a,b,l]) => `<li data-a="${a}" data-b="${b}"><span class="mono">${fmt(a)}–${fmt(b)}</span><span>${l}</span></li>`).join("")}</ul></div>`;
     const bind = (id, f) => { const el = document.getElementById(id); if (el) el.oninput = () => f(el.value); };
-    bind("pThesis", v => R.thesis = v); bind("pAgd", v => R.agd = v);
+    bind("pThesis", v => R.thesis = v); bind("pAgd", v => R.agd = v); bind("pFree", v => R.free = v);
     w.querySelectorAll("[data-x]").forEach(el => el.oninput = () => R.ex[+el.dataset.x] = el.value);
     w.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { R.structId = b.dataset.s; renderWork(); });
     paintClock(); return;
@@ -929,10 +947,14 @@ function renderWork(){
       ${notes.length ? `<ul class="tight" style="margin:0">${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
       ${rep ? "" : `<div class="stack" style="gap:8px"><h3>Score yourself, 1–5</h3>
         ${[["org","Organization"],["ana","Analysis"],["del","Delivery"]].map(([k,l]) => `<div class="scoreRow"><span>${l}</span><div class="seg" role="group" aria-label="${l}">${[1,2,3,4,5].map(n => `<button type="button" data-k="${k}" data-n="${n}" aria-pressed="${R.scores[k]===n}">${n}</button>`).join("")}</div></div>`).join("")}</div>`}
+      <div class="stack" style="gap:6px"><h3>Compared with how you usually do</h3>
+        <div class="rate" role="group" aria-label="Compared with how you usually do, 1 to 10">${[1,2,3,4,5,6,7,8,9,10].map(n => `<button type="button" data-rel="${n}" aria-pressed="${R.rel===n}">${n}</button>`).join("")}</div>
+        <div class="rate-ends"><span>1 · abysmal</span><span>10 · amazing</span></div></div>
       <div class="field"><label for="rNotes">Notes for next time</label><textarea id="rNotes" placeholder="What worked, what to fix, examples you wished you had">${esc(R.notes)}</textarea></div>
       <div class="row"><button class="btn primary" type="button" id="rSave">Save to log</button><button class="btn ghost" type="button" id="rDiscard">Discard</button></div>
     </div>`;
     w.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { R.scores[b.dataset.k] = +b.dataset.n; w.querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(x => x.setAttribute("aria-pressed", x === b)); });
+    w.querySelectorAll("[data-rel]").forEach(b => b.onclick = () => { R.rel = +b.dataset.rel; w.querySelectorAll("[data-rel]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
     $("#rNotes").oninput = e => R.notes = e.target.value;
     $("#rSave").onclick = saveRound; $("#rDiscard").onclick = reset;
   }
@@ -1011,10 +1033,13 @@ function renderProgress(){
   $("#weekNote").textContent = WEEKS[s.week-1].txt;
 
   // scores
-  const sc = rounds.filter(x => x.scores && x.scores.org).slice(0,10);
-  $("#scoreAvg").innerHTML = sc.length ? [["org","Organization"],["ana","Analysis"],["del","Delivery"]].map(([k,l]) => {
-    const vals = sc.map(x => x.scores[k]).filter(Boolean); const a = vals.reduce((p,v) => p+v, 0) / (vals.length || 1);
+  const sc = rounds.filter(x => x.scores && (x.scores.org || x.scores.ana || x.scores.del)).slice(0,10);
+  const rl = ses.filter(x => x.relative).slice(0,10);
+  const relAvg = rl.length ? rl.reduce((p,x) => p + x.relative, 0) / rl.length : null;
+  $("#scoreAvg").innerHTML = (sc.length || rl.length) ? [["org","Organization"],["ana","Analysis"],["del","Delivery"]].filter(() => sc.length).map(([k,l]) => {
+    const vals = sc.map(x => x.scores[k]).filter(Boolean); if (!vals.length) return ""; const a = vals.reduce((p,v) => p+v, 0) / vals.length;
     return `<div class="r"><span>${l}</span><div class="meter" style="margin:0"><i style="width:${a/5*100}%"></i></div><span class="mono">${a.toFixed(1)}</span></div>`; }).join("")
+    + (relAvg !== null ? `<div class="r"><span>Vs. usual</span><div class="meter" style="margin:0"><i style="width:${relAvg*10}%"></i></div><span class="mono">${relAvg.toFixed(1)}</span></div><p class="muted" style="font-size:.78rem">Vs. usual is out of 10; the others are out of 5.</p>` : "")
     : `<div class="empty">Scores from your ballots show up here.</div>`;
 
   // history
@@ -1030,7 +1055,8 @@ function renderProgress(){
       meta = `<span class="pill n">${x.type === "rep" ? "Prep rep" : "Round"}</span><span class="pill ${x.prepSec > (x.target||120) ? "warn" : "go"}">Prep ${fmt(x.prepSec)}</span>`
         + (x.type === "round" ? `<span class="pill n">Speech ${fmt(x.speechSec)}</span><span class="pill ${c}">${fmt(x.totalSec)} · ${v}</span>` : "")
         + (x.structure ? `<span class="pill n">${esc(x.structure)}</span>` : "")
-        + (x.scores && x.scores.org ? `<span class="pill n">O${x.scores.org} · A${x.scores.ana} · D${x.scores.del}</span>` : "");
+        + (x.scores && (x.scores.org || x.scores.ana || x.scores.del) ? `<span class="pill n">${[["O",x.scores.org],["A",x.scores.ana],["D",x.scores.del]].filter(v => v[1]).map(v => v[0] + v[1]).join(" · ")}</span>` : "")
+        + (x.relative ? `<span class="pill ${x.relative >= 7 ? "go" : x.relative <= 3 ? "stop" : "n"}">${x.relative}/10 vs. usual</span>` : "");
       if (x.thesis) meta += `<div class="muted" style="font-size:.85rem;width:100%">Thesis: ${esc(x.thesis)}</div>`;
       if (x.notes) meta += `<div class="muted" style="font-size:.85rem;width:100%">Notes: ${esc(x.notes)}</div>`;
     }
@@ -1146,7 +1172,7 @@ $("#drillGo").onclick = () => {
   out.innerHTML = `<div class="excard"><div class="eyebrow">Your example</div><div class="t" style="margin-top:2px">${e ? esc(e.title) : "Add an example to your bank first"}</div></div>
     <ol class="tight">${prompts.map(p => `<li>${esc(p.t)}</li>`).join("")}</ol>`;
 };
-$("#structTbl").innerHTML = STRUCTS.map(s => `<tr><td><b>${esc(s.name)}</b><div class="muted" style="font-size:.8rem">${esc(s.pts.join(" · "))}</div></td><td>${esc(s.best)}</td></tr>`).join("");
+$("#structTbl").innerHTML = STRUCTS.filter(s => s.id !== "other").map(s => `<tr><td><b>${esc(s.name)}</b><div class="muted" style="font-size:.8rem">${esc(s.pts.join(" · "))}</div></td><td>${esc(s.best)}</td></tr>`).join("");
 const CK = "sevenMinutes.checklist";
 function renderChecks(){ const c = lsGet(CK) || {}; $("#checklist").innerHTML = CHECKS.map((t,i) => `<label><input type="checkbox" id="ck${i}" data-i="${i}" ${c[i] ? "checked" : ""}><span>${esc(t)}</span></label>`).join("");
   $("#checklist").querySelectorAll("input").forEach(el => el.onchange = () => { const c2 = lsGet(CK) || {}; c2[el.dataset.i] = el.checked; lsSet(CK, c2); }); }
