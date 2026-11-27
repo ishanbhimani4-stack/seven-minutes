@@ -36,3 +36,7 @@ Edit the files, then bump `VERSION` in `sw.js` (for example `v1` → `v2`) so in
 | `sw.js` | Service worker for offline use |
 | `manifest.webmanifest` | App name, icons and colors for installing |
 | `icons/` | App icons |
+
+---
+
+© 2026 Ishan Bhimani. All rights reserved.
