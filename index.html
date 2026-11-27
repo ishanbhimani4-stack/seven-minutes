@@ -1,0 +1,1191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Practice NSDA Impromptu speaking: themed prompt draws, a 7:00 prep-and-speech clock with judge signals, a practice tracker and an example bank.">
+<meta name="theme-color" content="#EDF0F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D111D" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Seven Minutes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Seven Minutes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+img{max-width:100%}
+/* Layout: a judge's table — the clock and time card on the left, the work surface (prompts, prep pad, ballot) on the right. */
+:root{
+  --bg:#EDF0F5; --surface:#FFFFFF; --surface2:#F5F7FA; --ink:#131A2C; --muted:#5A6379; --line:#D5DAE4;
+  --accent:#2C49D6; --accent-ink:#FFFFFF; --accent-soft:#E2E7FB;
+  --go:#1C8653; --warn:#B87D00; --stop:#CF3527; --go-soft:#DDF1E6; --warn-soft:#F8EDCF; --stop-soft:#F9E0DC;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D111D; --surface:#161B2A; --surface2:#1C2233; --ink:#E7EAF3; --muted:#99A1B6; --line:#2A3247;
+  --accent:#8096FF; --accent-ink:#0D111D; --accent-soft:#20294A;
+  --go:#41C486; --warn:#EDB43C; --stop:#FF6E61; --go-soft:#16301F; --warn-soft:#33290F; --stop-soft:#3A1A17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D111D; --surface:#161B2A; --surface2:#1C2233; --ink:#E7EAF3; --muted:#99A1B6; --line:#2A3247;
+  --accent:#8096FF; --accent-ink:#0D111D; --accent-soft:#20294A;
+  --go:#41C486; --warn:#EDB43C; --stop:#FF6E61; --go-soft:#16301F; --warn-soft:#33290F; --stop-soft:#3A1A17; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h2{font-size:1.35rem;font-weight:700}
+h3{font-size:1.02rem;font-weight:700}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.eyebrow{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:14px 12px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto}
+.brand h1{font-size:1.45rem;font-weight:800;letter-spacing:-.01em}
+.brand .tag{font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+nav.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+nav.tabs a{text-decoration:none;color:var(--muted);padding:6px 14px;border-radius:999px;font-weight:600;font-size:.9rem}
+nav.tabs a[aria-current="page"]{background:var(--ink);color:var(--bg)}
+.sync{font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sync i{width:7px;height:7px;border-radius:50%;background:var(--go);display:inline-block}
+.sync.cloud i{background:var(--go)}
+
+/* generic */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.big{padding:14px 22px;font-size:1.05rem;width:100%;justify-content:center}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--stop)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+kbd{font-family:var(--f-mono);font-size:.72rem;border:1px solid currentColor;border-radius:4px;padding:0 5px;opacity:.7}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label{font-size:.8rem;font-weight:600;color:var(--muted)}
+input[type=text],input[type=number],input[type=search],select,textarea{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:64px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:5px 12px;font-size:.84rem;cursor:pointer;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:inline-flex;align-self:flex-start;max-width:100%;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:7px 13px;cursor:pointer;font-weight:600;font-size:.88rem;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+.stack{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{font-size:.75rem;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.pill.go{background:var(--go-soft);color:var(--go)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.stop{background:var(--stop-soft);color:var(--stop)} .pill.n{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+
+/* round layout */
+.round{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start}
+@media (max-width:860px){.round{grid-template-columns:minmax(0,1fr)}}
+.clock{position:sticky;top:calc(env(safe-area-inset-top,0px) + 80px)}
+@media (max-width:860px){.clock{position:static}}
+.clockhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.phase{font-weight:700;font-family:var(--f-display);font-size:1rem;display:flex;align-items:center;gap:8px}
+.phase .dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.phase[data-s="prep"] .dot{background:var(--accent)} .phase[data-s="speech"] .dot{background:var(--go)}
+.phase[data-s="warn"] .dot{background:var(--warn)} .phase[data-s="stop"] .dot{background:var(--stop)}
+.digits{font-family:var(--f-mono);font-weight:500;font-size:clamp(3.6rem,11vw,5.6rem);line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.digits small{font-size:.32em;color:var(--muted);letter-spacing:0;margin-left:6px}
+.split{display:flex;gap:18px;margin-top:10px;font-size:.85rem;color:var(--muted)}
+.split b{color:var(--ink);font-family:var(--f-mono);font-weight:500}
+
+/* judge time card */
+.card-wrap{display:flex;gap:16px;align-items:stretch;margin:18px 0}
+.timecard{flex:0 0 auto;width:132px;aspect-ratio:3/4;max-width:100%;border-radius:8px;background:var(--surface2);border:1px solid var(--line);
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .25s,color .25s;overflow:hidden}
+.timecard::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--line)}
+.timecard .num{font-family:var(--f-display);font-weight:800;font-size:4.2rem;line-height:1;position:relative;z-index:1}
+.timecard .unit{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600;position:relative;z-index:1;margin-top:4px}
+.timecard[data-s="go"]{background:var(--go);color:#fff;border-color:var(--go)}
+.timecard[data-s="warn"]{background:var(--warn);color:#fff;border-color:var(--warn)}
+.timecard[data-s="stop"]{background:var(--stop);color:#fff;border-color:var(--stop)}
+.timecard[data-s="prep"]{background:var(--accent-soft);color:var(--accent)}
+.signal-note{display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0}
+.signal-note .big{font-family:var(--f-display);font-weight:700;font-size:1.15rem}
+
+/* timeline */
+.tl{position:relative;height:38px;margin:6px 0 26px}
+.tl .track{position:absolute;inset:10px 0 10px 0;background:var(--surface2);border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.tl .zone{position:absolute;top:0;bottom:0}
+.tl .z-prep{background:var(--accent-soft)}
+.tl .z-concl{background:var(--go-soft)}
+.tl .z-buf{background:var(--warn-soft)}
+.tl .z-grace{background:repeating-linear-gradient(45deg,var(--stop-soft) 0 5px,transparent 5px 10px)}
+.tl .fill{position:absolute;top:0;bottom:0;left:0;background:var(--accent);opacity:.85}
+.tl .fill.sp{background:var(--go)}
+.tl .needle{position:absolute;top:2px;bottom:2px;width:2px;background:var(--ink);border-radius:2px;transform:translateX(-1px)}
+.tl .tick{position:absolute;top:40px;font-family:var(--f-mono);font-size:.68rem;color:var(--muted);transform:translateX(-50%)}
+.tl .tick::before{content:"";position:absolute;left:50%;top:-12px;height:6px;border-left:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.75rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block;border:1px solid var(--line)}
+.controls{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+.controls .sub{display:flex;gap:8px;flex-wrap:wrap}
+.controls .sub .btn{flex:1;justify-content:center;font-size:.88rem;padding:8px 10px}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.88rem;background:var(--stop-soft);border-radius:8px;padding:8px 10px}
+
+/* prompts */
+.prompts{display:grid;gap:10px}
+.prompt{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:16px 18px;text-align:left;cursor:pointer;display:flex;gap:14px;align-items:flex-start;width:100%}
+.prompt:hover{border-color:var(--accent)}
+.prompt .n{font-family:var(--f-mono);color:var(--muted);font-size:.8rem;padding-top:4px}
+.prompt .q{font-family:var(--f-display);font-weight:700;font-size:1.15rem;line-height:1.25}
+.prompt .by{color:var(--muted);font-size:.86rem;margin-top:3px}
+.chosen{border-left:4px solid var(--accent);padding:4px 0 4px 16px}
+.chosen .q{font-family:var(--f-display);font-weight:700;font-size:1.45rem;line-height:1.2}
+.hint{background:var(--surface2);border-radius:8px;padding:10px 14px;font-size:.9rem}
+.hint b{font-weight:600}
+.bench{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.bench li{display:grid;grid-template-columns:86px 1fr;gap:10px;padding:6px 10px;border-radius:6px;font-size:.88rem;color:var(--muted)}
+.bench li .mono{font-size:.8rem}
+.bench li.now{background:var(--accent-soft);color:var(--ink)}
+.bench li.past{opacity:.55}
+.pts{display:grid;gap:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.two{grid-template-columns:1fr}}
+.map{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.map li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.map li .mono{font-size:.85rem;color:var(--muted)}
+.map li.now{border-color:var(--go);background:var(--go-soft)}
+.map li.past{opacity:.5}
+.map li .lbl{font-weight:600}
+.map li .sm{font-size:.82rem;color:var(--muted);overflow-wrap:anywhere}
+.scoreRow{display:grid;grid-template-columns:110px auto;gap:10px;align-items:center}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.summary div{background:var(--surface2);border-radius:8px;padding:10px 12px}
+.summary b{display:block;font-family:var(--f-mono);font-size:1.3rem;font-weight:500}
+
+/* progress */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat .v{font-family:var(--f-display);font-weight:800;font-size:2rem;line-height:1.1}
+.stat .v small{font-size:.5em;color:var(--muted);font-weight:600}
+.meter{height:6px;border-radius:3px;background:var(--surface2);overflow:hidden;margin-top:8px;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:var(--accent)}
+.grid2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;margin-top:16px}
+@media (max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.heat-scroll{overflow-x:auto}
+.heat{display:grid;grid-template-rows:repeat(7,13px);grid-auto-flow:column;grid-auto-columns:13px;gap:3px;margin-top:12px}
+.heat i{border-radius:3px;background:var(--surface2);border:1px solid var(--line)}
+.heat i.l1{background:color-mix(in srgb,var(--accent) 30%,var(--surface2));border-color:transparent}
+.heat i.l2{background:color-mix(in srgb,var(--accent) 55%,var(--surface2));border-color:transparent}
+.heat i.l3{background:color-mix(in srgb,var(--accent) 80%,var(--surface2));border-color:transparent}
+.heat i.l4{background:var(--accent);border-color:transparent}
+.heat i.today{outline:1.5px solid var(--ink);outline-offset:1px}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font-family:var(--f-mono);font-size:11px}
+.ramp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.ramp button{border:1px solid var(--line);background:var(--surface2);border-radius:8px;padding:9px 8px;text-align:left;cursor:pointer}
+.ramp button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.ramp b{display:block;font-size:.85rem}
+.ramp span{font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+.hist{display:grid;gap:8px;margin-top:12px}
+.hrow{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+@media (max-width:600px){.hrow{grid-template-columns:minmax(0,1fr) auto}.hrow .d{grid-column:1/-1}}
+.hrow .d{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.hrow .p{font-weight:600;overflow-wrap:anywhere}
+.hrow .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.scores{display:grid;gap:8px;margin-top:10px}
+.scores .r{display:grid;grid-template-columns:92px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:.86rem}
+.empty{border:1px dashed var(--line);border-radius:var(--r);padding:22px;text-align:center;color:var(--muted)}
+
+/* bank */
+.bank{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media (max-width:900px){.bank{grid-template-columns:minmax(0,1fr)}}
+.cov{display:grid;gap:7px;margin-top:12px}
+.cov .r{display:grid;grid-template-columns:150px minmax(0,1fr) 26px;gap:8px;align-items:center;font-size:.84rem}
+.cov .bar{height:8px;border-radius:4px;background:var(--surface2);overflow:hidden;border:1px solid var(--line)}
+.cov .bar i{display:block;height:100%;background:var(--accent)}
+.cov .r.thin .bar i{background:var(--warn)}
+.ex{display:grid;gap:10px;margin-top:14px}
+.excard{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:14px 16px}
+.excard .h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.excard .t{font-weight:700;font-family:var(--f-display);font-size:1.05rem}
+.excard .facts{font-size:.9rem;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.excard .themes{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.drill{background:var(--accent-soft);border-radius:var(--r);padding:16px}
+
+/* guide */
+.guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:860px){.guide{grid-template-columns:minmax(0,1fr)}}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+td.mono{white-space:nowrap}
+ol.tight,ul.tight{margin:8px 0 0;padding-left:20px;display:grid;gap:4px;font-size:.92rem}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:.92rem;cursor:pointer}
+.check input{margin-top:4px}
+.libbar{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:14px}
+@media (max-width:760px){.libbar{grid-template-columns:minmax(0,1fr)}}
+.tog{display:flex;gap:8px;align-items:center;font-size:.88rem;font-weight:500;cursor:pointer;white-space:nowrap}
+.tog input{width:18px;height:18px;accent-color:var(--accent)}
+.lib{display:grid;gap:8px;margin-top:14px}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.lrow .q{font-family:var(--f-display);font-weight:700;font-size:1.02rem;line-height:1.3;overflow-wrap:anywhere}
+.lrow .sm{font-size:.8rem;color:var(--muted);margin-top:3px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.lrow .btn{padding:8px 14px;min-height:40px}
+.mbar{display:none}
+@media (max-width:760px){
+  body{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+  .top{padding-block:10px 8px;margin-bottom:14px}
+  .brand .tag{display:none}
+  .brand h1{font-size:1.25rem}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;border-radius:0;border:0;border-top:1px solid var(--line);background:var(--surface);
+    padding:4px max(6px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));gap:2px}
+  nav.tabs a{flex:1;text-align:center;padding:0 2px;font-size:.78rem;min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:8px}
+  .mbar{display:flex;flex-direction:column;gap:8px;position:fixed;left:0;right:0;z-index:19;bottom:calc(55px + env(safe-area-inset-bottom, 0px));
+    padding:14px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));background:linear-gradient(to bottom, transparent, var(--bg) 22%)}
+  .mbar .btn.big{min-height:54px}
+  #controls{display:none}
+  .tl .tick.last{display:none}
+  kbd{display:none}
+  .panel{padding:16px}
+  .card-wrap{margin:12px 0}
+  .timecard{width:92px}
+  .timecard .num{font-size:3rem}
+  .digits{font-size:clamp(3.4rem,19vw,4.6rem)}
+  .chip{padding:8px 13px}
+  .seg button{padding:10px 14px}
+  .prompt{padding:16px}
+  input[type=text],input[type=number],input[type=search],select,textarea{font-size:16px}
+}
+.notice{font-size:.84rem;background:var(--warn-soft);color:var(--ink);border-radius:8px;padding:8px 12px;margin-bottom:16px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><h1>Seven Minutes</h1><span class="tag">IMP practice room</span></div>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#round" data-v="round">Round</a>
+      <a href="#prompts" data-v="prompts">Prompts</a>
+      <a href="#progress" data-v="progress">Progress</a>
+      <a href="#bank" data-v="bank">Bank</a>
+      <a href="#guide" data-v="guide">Guide</a>
+    </nav>
+    <div class="sync" id="sync"><i></i><span>Saved on this device</span></div>
+  </header>
+
+  <div id="notice" class="notice" hidden></div>
+
+  <!-- ROUND -->
+  <section id="view-round" class="round">
+    <div class="panel clock">
+      <div class="clockhead">
+        <div class="phase" id="phase" data-s="idle"><span class="dot"></span><span id="phaseTxt">Ready</span></div>
+        <div class="seg" role="group" aria-label="Round length">
+          <button type="button" id="fmt420" aria-pressed="true">7:00</button>
+          <button type="button" id="fmt360" aria-pressed="false">6:00</button>
+        </div>
+      </div>
+      <div class="digits" id="digits">0:00<small id="ofT">/ 7:00</small></div>
+      <div class="split"><span>Prep <b id="prepT">–</b></span><span>Speech <b id="speechT">–</b></span><span>Target prep <b id="targetT">2:00</b></span></div>
+
+      <div class="card-wrap">
+        <div class="timecard" id="card" data-s="idle"><div class="num" id="cardNum">7</div><div class="unit" id="cardUnit">minutes</div></div>
+        <div class="signal-note">
+          <div class="eyebrow">Judge's signal</div>
+          <div class="big" id="sigBig">Waiting to draw</div>
+          <div class="muted" id="sigSub" style="font-size:.88rem">The clock starts the moment you draw, like a judge who times from when the prompts leave the envelope.</div>
+        </div>
+      </div>
+
+      <div class="tl" id="tl" aria-hidden="true"></div>
+      <div class="legend">
+        <span><i style="background:var(--accent-soft)"></i>Prep target</span>
+        <span><i style="background:var(--go-soft)"></i>Conclusion window</span>
+        <span><i style="background:var(--warn-soft)"></i>Buffer</span>
+        <span><i style="background:repeating-linear-gradient(45deg,var(--stop-soft) 0 3px,transparent 3px 6px)"></i>Grace (no 1st place past it)</span>
+      </div>
+
+      <div class="controls" id="controls"></div>
+    </div>
+
+    <div class="stack" id="work"></div>
+  </section>
+
+  <!-- PROMPTS -->
+  <section id="view-prompts" hidden>
+    <div class="row" style="justify-content:space-between;align-items:flex-end">
+      <div><h2>Prompt library</h2><p class="muted" id="libCount" style="margin-top:2px">Loading prompts…</p></div>
+      <button class="btn primary" type="button" id="libDraw">Draw 3 from this list</button>
+    </div>
+    <div class="libbar">
+      <input type="search" id="libQ" placeholder="Search prompts, authors, films" autocomplete="off">
+      <select id="libTheme" aria-label="Theme"></select>
+      <label class="tog"><input type="checkbox" id="libUnused">Hide ones I've used</label>
+    </div>
+    <div class="lib" id="libList"></div>
+    <button class="btn" type="button" id="libMore" style="margin-top:12px" hidden>Show more</button>
+  </section>
+
+  <!-- PROGRESS -->
+  <section id="view-progress" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="grid2">
+      <div class="panel">
+        <div class="row" style="justify-content:space-between"><h3>Practice calendar</h3><span class="muted" style="font-size:.82rem" id="heatCap"></span></div>
+        <div class="heat-scroll"><div class="heat" id="heat"></div></div>
+        <div class="row" style="margin-top:20px;justify-content:space-between"><h3>Prep time, last 14 rounds</h3><span class="muted" style="font-size:.82rem">dashed line = this week's target</span></div>
+        <div class="chart" id="prepChart"></div>
+      </div>
+      <div class="stack">
+        <div class="panel">
+          <h3>Four-week ramp</h3>
+          <p class="muted" style="font-size:.88rem;margin-top:4px">Your week sets the prep target on the clock. Cut 15 seconds as you get faster.</p>
+          <div class="ramp" id="ramp"></div>
+          <div class="row" style="margin-top:14px">
+            <div class="field" style="flex:1"><label for="goal">Daily goal (full rounds)</label>
+              <div class="seg" role="group" id="goalSeg"></div></div>
+            <div class="field"><label for="soundT">Sound cues</label>
+              <div class="seg" role="group"><button type="button" id="soundOn">On</button><button type="button" id="soundOff">Off</button></div></div>
+          </div>
+          <p class="muted" style="font-size:.82rem;margin-top:10px" id="weekNote"></p>
+        </div>
+        <div class="panel">
+          <h3>Self-scores, last 10 rounds</h3>
+          <div class="scores" id="scoreAvg"></div>
+        </div>
+        <div class="panel">
+          <h3>Backup</h3>
+          <p class="muted" style="font-size:.86rem;margin-top:4px">Your log and example bank live on this device. Export a backup now and then, and import it to move to a new phone.</p>
+          <div class="row" style="margin-top:10px">
+            <button class="btn" type="button" id="bkExport">Export backup</button>
+            <label class="btn" for="bkFile" style="cursor:pointer">Import backup</label>
+            <input type="file" id="bkFile" accept="application/json,.json" hidden>
+          </div>
+          <p class="muted" style="font-size:.82rem;margin-top:8px" id="bkMsg"></p>
+        </div>
+        <div class="panel">
+          <h3>Log other practice</h3>
+          <form id="drillForm" class="stack" style="margin-top:10px">
+            <div class="two">
+              <div class="field"><label for="drillType">Drill</label>
+                <select id="drillType">
+                  <option>What's the meaning?</option><option>Odd one out</option><option>How are these connected?</option>
+                  <option>One example, many theses</option><option>Word drill</option><option>Flow drill</option>
+                  <option>Intro reps</option><option>Delivery isolation</option><option>Reading / bank building</option>
+                </select></div>
+              <div class="field"><label for="drillMin">Minutes</label><input type="number" id="drillMin" min="1" max="240" value="10"></div>
+            </div>
+            <div class="field"><label for="drillNote">Note (optional)</label><input type="text" id="drillNote" placeholder="What you worked on"></div>
+            <button class="btn" type="submit">Add to today</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <div class="row" style="justify-content:space-between">
+        <h3>History</h3>
+        <div class="seg" role="group" id="histFilter">
+          <button type="button" data-f="all" aria-pressed="true">All</button>
+          <button type="button" data-f="round" aria-pressed="false">Rounds</button>
+          <button type="button" data-f="rep" aria-pressed="false">Prep reps</button>
+          <button type="button" data-f="drill" aria-pressed="false">Drills</button>
+        </div>
+      </div>
+      <div class="hist" id="hist"></div>
+    </div>
+  </section>
+
+  <!-- BANK -->
+  <section id="view-bank" hidden class="bank">
+    <div>
+      <div class="row" style="justify-content:space-between">
+        <h2>Example bank</h2>
+        <button class="btn primary" type="button" id="addEx">Add example</button>
+      </div>
+      <p class="muted" style="margin-top:4px;max-width:62ch">Aim for 40–60 examples you can tell as 30-second stories, across at least six categories. For each, keep two or three accurate facts and three themes it can prove.</p>
+      <form id="exForm" class="panel stack" style="margin-top:14px" hidden>
+        <h3 id="exFormTitle">New example</h3>
+        <div class="two">
+          <div class="field"><label for="exTitle">Example</label><input type="text" id="exTitle" required placeholder="e.g. Apollo 13's improvised CO₂ filter"></div>
+          <div class="field"><label for="exCat">Category</label><select id="exCat"></select></div>
+        </div>
+        <div class="field"><label for="exFacts">Facts you're sure of (names, dates, numbers)</label><textarea id="exFacts" placeholder="One per line"></textarea></div>
+        <div class="field"><label for="exThemes">Themes it can prove (comma separated)</label><input type="text" id="exThemes" placeholder="improvisation, teamwork, constraints drive invention"></div>
+        <div class="row"><button class="btn primary" type="submit">Save example</button><button class="btn ghost" type="button" id="exCancel">Cancel</button></div>
+      </form>
+      <div class="row" style="margin-top:16px">
+        <input type="text" id="exSearch" placeholder="Search examples or themes" style="flex:1;min-width:180px">
+      </div>
+      <div class="chips" id="exFilter" style="margin-top:10px"></div>
+      <div class="ex" id="exList"></div>
+    </div>
+    <div class="stack">
+      <div class="panel">
+        <div class="row" style="justify-content:space-between"><h3>Coverage</h3><span class="mono" id="covTotal"></span></div>
+        <div class="meter"><i id="covMeter" style="width:0"></i></div>
+        <div class="cov" id="cov"></div>
+      </div>
+      <div class="drill">
+        <h3>One example, many theses</h3>
+        <p style="font-size:.88rem;margin-top:4px">Pull one entry and three prompts. Tie the example to each prompt out loud in under 30 seconds.</p>
+        <div id="drillOut" style="margin-top:10px"></div>
+        <button class="btn" type="button" id="drillGo" style="margin-top:10px">Pull a drill</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUIDE -->
+  <section id="view-guide" hidden>
+    <div class="guide">
+      <div class="panel">
+        <h3>Benchmark clock</h3>
+        <div class="tbl"><table><thead><tr><th>Clock</th><th>What you do</th></tr></thead><tbody>
+          <tr><td class="mono">0:00–0:10</td><td>Read all three, pick the one you can prove best</td></tr>
+          <tr><td class="mono">0:10–0:30</td><td>One-sentence thesis, pick a structure</td></tr>
+          <tr><td class="mono">0:30–1:00</td><td>One example per point</td></tr>
+          <tr><td class="mono">1:00–1:15</td><td>Attention-getter the conclusion calls back to</td></tr>
+          <tr><td class="mono">1:15–1:30</td><td>Run the roadmap, stand, start</td></tr>
+          <tr><td class="mono">1:30–2:00</td><td>Intro: AGD, prompt aloud, interpretation, thesis, preview</td></tr>
+          <tr><td class="mono">2:00–6:00</td><td>Body: ~1:20 per point (three) or ~2:00 (two)</td></tr>
+          <tr><td class="mono">6:00–6:50</td><td>Conclusion: prompt, thesis, points, callback</td></tr>
+          <tr><td class="mono">6:50–7:30</td><td>Buffer. Never plan to use grace</td></tr>
+        </tbody></table></div>
+      </div>
+      <div class="panel">
+        <h3>Structures to memorize</h3>
+        <div class="tbl"><table><thead><tr><th>Pattern</th><th>Best for</th></tr></thead><tbody id="structTbl"></tbody></table></div>
+      </div>
+      <div class="panel">
+        <h3>Speech template</h3>
+        <p class="eyebrow" style="margin-top:12px">Introduction, 20–30 s</p>
+        <ol class="tight"><li>Attention-getter: a short true story that already proves the thesis</li><li>Link: one sentence from story to idea</li><li>Prompt: read it exactly, with the author, slowly</li><li>Thesis: "What this tells us is…"</li><li>Roadmap: two or three points in a few words</li></ol>
+        <p class="eyebrow" style="margin-top:14px">Each body point</p>
+        <ol class="tight"><li>Transition and tagline ("First, …")</li><li>The idea in general terms</li><li>Example as a ~30-second scene: a person, a moment, a result</li><li>Analysis: how it proves the point and the thesis, out loud</li></ol>
+        <p class="eyebrow" style="margin-top:14px">Conclusion, the shortest part</p>
+        <p style="font-size:.92rem;margin-top:6px">Restate prompt and thesis, review points in one sentence, call back to the attention-getter, end on a reworded thesis.</p>
+      </div>
+      <div class="panel">
+        <h3>Round-day checklist</h3>
+        <p class="muted" style="font-size:.84rem">Ticks are kept in this browser and reset when you press Clear.</p>
+        <div class="check" id="checklist" style="margin-top:8px"></div>
+        <button class="btn ghost" type="button" id="clearCheck" style="margin-top:8px">Clear</button>
+      </div>
+      <div class="panel">
+        <h3>Judges score three things</h3>
+        <ul class="tight">
+          <li><b>Organization:</b> roadmap, signposts on every point, callback conclusion</li>
+          <li><b>Analysis:</b> answer the prompt directly; say why each example proves the point</li>
+          <li><b>Delivery:</b> conversational but polished; walk at transitions; gestures between waist and chest</li>
+        </ul>
+        <p class="muted" style="font-size:.86rem;margin-top:10px">Judges are told not to reward length alone. Over 7:30 means you cannot be ranked first.</p>
+      </div>
+      <div class="panel">
+        <h3>Use it on your phone</h3>
+        <ol class="tight">
+          <li>Open this page in Safari (iPhone) or Chrome (Android).</li>
+          <li>iPhone: tap Share, then <b>Add to Home Screen</b>. Android: tap the ⋮ menu, then <b>Install app</b> or <b>Add to Home screen</b>.</li>
+          <li>Launch it from the icon. It works offline, the screen stays awake during a round, and the main button sits at your thumb.</li>
+          <li>Your practice is saved on the phone. Use <b>Progress → Backup</b> to move it to another device.</li>
+        </ol>
+        <p class="muted" style="font-size:.84rem;margin-top:10px">Turn sound cues on in Progress so you hear the judge's signals with the phone on a desk.</p>
+      </div>
+      <div class="panel">
+        <h3>Common mistakes</h3>
+        <ul class="tight">
+          <li>Spending 2:30+ choosing, then rushing a 4-minute speech</li>
+          <li>Misquoting the prompt or forgetting to read it aloud</li>
+          <li>A thesis too broad ("change is good") or too narrow for three examples</li>
+          <li>Examples with no analysis tying them back</li>
+          <li>Two examples from the same category, or overused ones</li>
+          <li>Dropping the conclusion when time runs short</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="mbar" id="mbar" hidden></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- data ---------- */
+let THEMES = [
+ {name:"Proverbs", type:"quote", items:[
+  {t:"Necessity is the mother of invention."},{t:"Fall seven times, stand up eight.",by:"Japanese proverb"},
+  {t:"Actions speak louder than words."},{t:"Many hands make light work."},{t:"The squeaky wheel gets the grease."},
+  {t:"Still waters run deep."},{t:"A chain is only as strong as its weakest link."},{t:"Rome wasn't built in a day."},
+  {t:"Where there's a will, there's a way."},{t:"Too many cooks spoil the broth."},{t:"The early bird catches the worm."},
+  {t:"A journey of a thousand miles begins with a single step.",by:"Laozi"},{t:"Don't judge a book by its cover."},
+  {t:"Better late than never."},{t:"When in Rome, do as the Romans do."}]},
+ {name:"Quotations", type:"quote", items:[
+  {t:"The only thing we have to fear is fear itself.",by:"Franklin D. Roosevelt"},
+  {t:"Injustice anywhere is a threat to justice everywhere.",by:"Martin Luther King Jr."},
+  {t:"Not everything that is faced can be changed, but nothing can be changed until it is faced.",by:"James Baldwin"},
+  {t:"The best way to predict the future is to invent it.",by:"Alan Kay"},
+  {t:"We must accept finite disappointment, but never lose infinite hope.",by:"Martin Luther King Jr."},
+  {t:"One child, one teacher, one book, one pen can change the world.",by:"Malala Yousafzai"},
+  {t:"Ask not what your country can do for you — ask what you can do for your country.",by:"John F. Kennedy"},
+  {t:"Well done is better than well said.",by:"Benjamin Franklin"},
+  {t:"If I have seen further, it is by standing on the shoulders of giants.",by:"Isaac Newton"},
+  {t:"The unexamined life is not worth living.",by:"Socrates"},
+  {t:"Nothing in life is to be feared, it is only to be understood.",by:"Marie Curie"}]},
+ {name:"Abstract words", type:"word", items:["Patience","Ambition","Silence","Nostalgia","Courage","Trust","Balance","Boredom","Luck","Legacy","Home","Fairness","Comfort","Wonder","Grit","Habit","Mercy","Doubt","Freedom","Rivalry"].map(t=>({t}))},
+ {name:"Famous people", type:"person", items:["Marie Curie","Jackie Robinson","Ada Lovelace","Frida Kahlo","Nelson Mandela","Serena Williams","Rosa Parks","Abraham Lincoln","Katherine Johnson","The Wright brothers","Florence Nightingale","Jonas Salk"].map(t=>({t}))},
+ {name:"Events", type:"event", items:["The Moon landing","The fall of the Berlin Wall","The printing press","The first vaccine","The sinking of the Titanic","The Apollo 13 rescue","The first Olympic Games","The invention of the internet","The discovery of penicillin","The first transatlantic flight"].map(t=>({t}))},
+ {name:"Beach-day objects", type:"object", items:["A sandcastle","Sunscreen","A lifeguard's whistle","A beach umbrella","A seashell","Flip-flops","A message in a bottle","The tide","A kite","A lighthouse"].map(t=>({t}))},
+ {name:"Everyday objects", type:"object", items:["A key","A compass","A mirror","A bridge","A map","A ladder","A seed","A broken clock","Training wheels","A paper crane","A puzzle piece","A lock"].map(t=>({t}))},
+ {name:"Fables & nursery rhymes", type:"story", items:["Humpty Dumpty","The Tortoise and the Hare","Jack and Jill","The Itsy Bitsy Spider","The Three Little Pigs","The Boy Who Cried Wolf","Goldilocks and the Three Bears","The Little Engine That Could","The Emperor's New Clothes","The Ant and the Grasshopper"].map(t=>({t}))},
+ {name:"Myths & creatures", type:"story", items:["The Phoenix","The Hydra","Pegasus","The Minotaur","The Sphinx","Medusa","Icarus","Pandora's box","Sisyphus","Achilles' heel"].map(t=>({t}))},
+ {name:"Movie quotations", type:"quote", items:[
+  {t:"Just keep swimming.",by:"Finding Nemo"},{t:"To infinity and beyond!",by:"Toy Story"},
+  {t:"There's no place like home.",by:"The Wizard of Oz"},{t:"Houston, we have a problem.",by:"Apollo 13"},
+  {t:"With great power comes great responsibility.",by:"Spider-Man"},
+  {t:"Do, or do not. There is no try.",by:"The Empire Strikes Back"},
+  {t:"Anyone can cook.",by:"Ratatouille"},{t:"Keep moving forward.",by:"Meet the Robinsons"},
+  {t:"Ohana means family. Family means nobody gets left behind or forgotten.",by:"Lilo & Stitch"},
+  {t:"The past can hurt. But the way I see it, you can either run from it or learn from it.",by:"The Lion King"},
+  {t:"Life is like a box of chocolates. You never know what you're gonna get.",by:"Forrest Gump"}]}
+];
+const HINTS = {
+ quote:["Quotation / proverb","Find the general claim about people, society or morality. Break it into key nouns and verbs, then ask what cause and effect it describes."],
+ word:["Abstract word","Define it with tension: what it is versus what people think it is. (\"Patience\" → patience is an action, not waiting.)"],
+ person:["Famous person","Use one trait or turning point as the lens, not a biography."],
+ event:["Event","Extract the lesson, then apply it beyond the event."],
+ object:["Object","Go past its literal use to what it symbolizes. (A key → access, and who gets to hold it.)"],
+ question:["Question","Answer it directly in your first sentence: your answer is your thesis. Then prove it, and name the strongest case for the other side."],
+ story:["Story / myth","Name the lesson the story teaches, then agree, disagree or qualify it. A qualified thesis often reads as the most sophisticated."]
+};
+const STRUCTS = [
+ {id:"3x1",name:"3 × 1",pts:["Point 1","Point 2","Point 3"],best:"Default; fills 7:00 cleanly"},
+ {id:"2x2",name:"2 × 2",pts:["Point 1 (two examples)","Point 2 (two examples)"],best:"Deep, nuanced prompts"},
+ {id:"ppf",name:"Past / Present / Future",pts:["Past","Present","Future"],best:"Events, change, progress"},
+ {id:"psg",name:"Personal / Societal / Global",pts:["Personal","Societal","Global"],best:"Values, abstract words"},
+ {id:"pcs",name:"Problem / Cause / Solution",pts:["Problem","Cause","Solution"],best:"Persuasive, call-to-action theses"},
+ {id:"mrl",name:"Myth / Reality / Lesson",pts:["Myth","Reality","Lesson"],best:"Qualified or disagree theses"},
+ {id:"mey",name:"Lessons for me / for you",pts:["Lesson for me","Lesson for you"],best:"Emergency fallback"},
+ {id:"acr",name:"Acronym roadmap",pts:["Letter 1","Letter 2","Letter 3"],best:"Memorable previews, if it comes naturally"}
+];
+const CATS = ["History","Science & medicine","Current events","Personal & community","Culture & heritage","Sports","Business & innovation","Literature & film"];
+const WEEKS = [{p:120,g:1,txt:"2:00 prep, five full rounds this week. Build your first 20 bank entries. Memorize three structures."},
+ {p:105,g:1,txt:"1:45 prep, one round a day. Add prep-only reps between classes. Bank to 35 entries."},
+ {p:90,g:1,txt:"1:30 prep. Add the linking drills (odd one out, one example many theses). Learn the remaining structures."},
+ {p:75,g:3,txt:"1:15 prep. Three rounds back-to-back twice a week to simulate a tournament. Review recordings against the ballot criteria."}];
+const CHECKS = ["Ask the judge which time signals they will give","Assume the clock starts when you touch the prompts","Pick a prompt within 10 seconds","One-sentence thesis, structure chosen, one example per point","Stand by about 1:30","Read the prompt exactly, with the author","Signpost every point and walk at transitions","Analyze each example out loud","Conclude with a callback by about 6:50","After the round, log the prompt and examples here"];
+
+/* normalize the built-in starter set; the full library replaces it once prompts.json loads */
+let ALL = [];
+function setLibrary(records){
+  const by = new Map();
+  ALL = records.map(r => ({t:r.t, by:r.by || "", type:r.ty, theme:r.th}));
+  ALL.forEach(p => { if (!by.has(p.theme)) by.set(p.theme, {name:p.theme, type:p.type, items:[]}); by.get(p.theme).items.push(p); });
+  THEMES = [...by.values()];
+}
+setLibrary(THEMES.flatMap(th => th.items.map(it => ({t:it.t, by:it.by, ty:th.type, th:th.name}))));
+let libLoaded = false;
+fetch("prompts.json").then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (Array.isArray(d) && d.length){ setLibrary(d); libLoaded = true; renderAll(); } }).catch(() => { libLoaded = false; renderAll(); });
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
+const dayKey = ts => { const d = new Date(ts); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
+const lsSet = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+
+/* ---------- store: per-viewer private db, browser fallback ---------- */
+const LS = "sevenMinutes.v1";
+const store = { mode:"local", items:new Map(Object.entries(lsGet(LS) || {})), col:null };
+function saveLocal(){ if (store.mode === "local") lsSet(LS, Object.fromEntries(store.items)); }
+const queues = {};
+function put(id, data){
+  store.items.set(id, data); saveLocal(); renderAll();
+  if (store.mode === "cloud"){
+    const prev = queues[id] || Promise.resolve();
+    queues[id] = prev.then(() => store.col.doc(id).set(data)).catch(e => showNotice("Couldn't save to your account (" + (e && e.code || "error") + "). Your change shows here but may not be kept."));
+  }
+}
+function del(id){
+  store.items.delete(id); saveLocal(); renderAll();
+  if (store.mode === "cloud") store.col.doc(id).delete().catch(() => showNotice("Couldn't delete from your account. Reload and try again."));
+}
+function showNotice(t){ const n = $("#notice"); n.textContent = t; n.hidden = false; }
+function setSync(){
+  const s = $("#sync"); s.classList.toggle("cloud", store.mode === "cloud");
+  s.querySelector("span").textContent = store.mode === "cloud" ? "Saved to your account" : "Saved on this device";
+}
+async function connect(){
+  if (!window.claude || !window.claude.use) return;
+  try {
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    const col = db.collection("data/users/" + id);
+    let first = true;
+    const timer = setTimeout(() => { if (first) showNotice("Your saved practice is taking a while to load. Anything you log now stays in this browser."); }, 10000);
+    col.onSnapshot(snap => {
+      clearTimeout(timer);
+      const cloud = new Map(snap.docs.map(d => [d.id, d.data()]));
+      if (first){
+        first = false;
+        const local = store.items;
+        store.col = col; store.mode = "cloud";
+        // carry over anything logged before the account connected
+        for (const [k,v] of local) if (!cloud.has(k)) { cloud.set(k, v); col.doc(k).set(v).catch(()=>{}); }
+        lsSet(LS, {});
+        $("#notice").hidden = true;
+      }
+      store.items = cloud; setSync(); renderAll();
+    }, () => { clearTimeout(timer); });
+  } catch(e){}
+}
+const all = kind => [...store.items.entries()].filter(([,v]) => v && v.kind === kind).map(([id,v]) => ({id, ...v}));
+function settings(){ return Object.assign({week:1, format:420, goal:1, sound:true, skipUsed:true}, store.items.get("settings") || {}); }
+const usedSet = () => new Set(all("session").map(x => x.prompt).filter(Boolean));
+let setTimer = null, pendingSettings = null;
+function setSetting(patch){
+  pendingSettings = Object.assign(settings(), pendingSettings || {}, patch, {kind:"settings"});
+  store.items.set("settings", pendingSettings); renderAll();
+  clearTimeout(setTimer); setTimer = setTimeout(() => { const v = pendingSettings; pendingSettings = null; put("settings", v); }, 500);
+}
+
+/* ---------- audio ---------- */
+let ac = null;
+function beep(freq=880, dur=.12, n=1){
+  if (!settings().sound) return;
+  try { navigator.vibrate && navigator.vibrate(n > 1 ? [120,80,120] : 90); } catch(e){}
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    for (let i=0;i<n;i++){
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i*0.2;
+      o.frequency.value = freq; o.type = "sine"; g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.25, t+0.01); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur+0.02);
+    }
+  } catch(e){}
+}
+
+/* ---------- round state ---------- */
+const R = { phase:"idle", mode:"round", theme:"Mixed", drawn:[], chosen:null, t0:0, speechAt:null, endAt:null, structId:"3x1",
+  thesis:"", agd:"", ex:["","",""], showOutline:false, scores:{org:0,ana:0,del:0}, notes:"", confirmQuit:false, lastBeep:-1, wake:null };
+const T = () => settings().format;
+const prepTarget = () => WEEKS[settings().week-1].p;
+const now = () => (performance.now() - R.t0)/1000;
+function elapsed(){ if (R.phase === "idle") return 0; if (R.phase === "done") return R.endAt; return now(); }
+
+function draw(pool){
+  let src = Array.isArray(pool) ? pool : null;
+  if (!src){ const th = (R.theme !== "Mixed" && THEMES.find(t => t.name === R.theme)) || pick(THEMES); src = th.items; }
+  if (settings().skipUsed){ const u = usedSet(), f = src.filter(p => !u.has(p.t)); if (f.length >= 3) src = f; }
+  R.drawn = shuffle(src).slice(0,3);
+  if (!R.drawn.length) return;
+  if (location.hash !== "#round" && location.hash !== "") location.hash = "round";
+  R.chosen = null; R.phase = "choose"; R.t0 = performance.now(); R.speechAt = null; R.endAt = null;
+  R.thesis = ""; R.agd = ""; R.ex = ["","",""]; R.scores = {org:0,ana:0,del:0}; R.notes = ""; R.lastBeep = 0; R.confirmQuit = false; R.showOutline = false;
+  beep(660,.08);
+  try { navigator.wakeLock && navigator.wakeLock.request("screen").then(l => R.wake = l).catch(()=>{}); } catch(e){}
+  renderWork(); renderControls(); tick();
+  try { if (matchMedia("(max-width: 760px)").matches) $("#work").scrollIntoView({behavior:"smooth", block:"start"}); } catch(e){}
+}
+function startWith(p){ draw([p]); if (R.drawn.length) choose(0); }
+function choose(i){ R.chosen = R.drawn[i]; R.phase = "prep"; renderWork(); renderControls(); }
+function startSpeech(){ if (!R.chosen) return; R.speechAt = now(); R.phase = "speech"; R.lastBeep = -1; beep(880,.1); renderWork(); renderControls(); }
+function finish(){
+  R.endAt = now(); R.phase = "done";
+  if (R.mode === "rep" && R.speechAt === null) R.speechAt = R.endAt;
+  try { R.wake && R.wake.release(); } catch(e){}
+  renderWork(); renderControls(); paintClock();
+}
+function reset(){ R.phase = "idle"; R.speechAt = null; R.endAt = null; R.confirmQuit = false; try { R.wake && R.wake.release(); } catch(e){} renderWork(); renderControls(); paintClock(); }
+function saveRound(){
+  const id = uid("s_"), ts = Date.now();
+  const st = STRUCTS.find(s => s.id === R.structId);
+  const prep = R.mode === "rep" ? R.endAt : R.speechAt;
+  put(id, {kind:"session", type:R.mode, ts, date:dayKey(ts), theme:R.chosen ? R.chosen.theme : "", prompt:R.chosen ? R.chosen.t : "",
+    by:R.chosen && R.chosen.by || "", promptType:R.chosen ? R.chosen.type : "", prepSec:Math.round(prep),
+    speechSec:R.mode === "rep" ? 0 : Math.round(R.endAt - R.speechAt), totalSec:Math.round(R.endAt), format:T(), target:prepTarget(),
+    structure:st ? st.name : "", thesis:R.thesis, agd:R.agd, examples:R.ex.slice(0, st ? st.pts.length : 3).filter(Boolean),
+    scores:R.mode === "rep" ? null : R.scores, notes:R.notes});
+  reset();
+  flash("Saved to your practice log.");
+}
+function flash(t){ const w = $("#work"); const d = document.createElement("div"); d.className = "pill go"; d.style.alignSelf = "flex-start"; d.style.padding = "6px 12px"; d.textContent = t; w.prepend(d); setTimeout(() => d.remove(), 3000); }
+
+function verdict(total, fmtSec){
+  if (total <= fmtSec) return ["On time","go"];
+  if (total <= fmtSec + 30) return ["In grace","warn"];
+  return ["Over grace","stop"];
+}
+
+/* ---------- clock painting (every frame) ---------- */
+function paintClock(){
+  const e = elapsed(), t = T(), max = t + 30;
+  $("#digits").firstChild.nodeValue = fmt(e);
+  $("#ofT").textContent = "/ " + fmt(t);
+  $("#targetT").textContent = fmt(prepTarget());
+  const prep = R.speechAt !== null ? R.speechAt : (R.phase === "idle" ? null : e);
+  $("#prepT").textContent = prep === null ? "–" : fmt(prep);
+  $("#speechT").textContent = R.speechAt === null ? "–" : fmt(e - R.speechAt);
+  $("#fmt420").setAttribute("aria-pressed", t === 420); $("#fmt360").setAttribute("aria-pressed", t === 360);
+
+  // phase label + card
+  const ph = $("#phase"), card = $("#card"); let s = "idle", label = "Ready", num = String(t/60), unit = "minutes", big = "Waiting to draw", sub = "The clock starts the moment you draw, like a judge who times from when the prompts leave the envelope.";
+  if (R.phase === "choose" || R.phase === "prep"){
+    s = "prep"; label = R.phase === "choose" ? "Choosing a prompt" : (R.mode === "rep" ? "Prep rep" : "Prep");
+    const half = Math.floor(e/30)*30;
+    num = fmt(half); unit = "elapsed";
+    big = e < 30 ? "Clock running" : fmt(half) + " elapsed";
+    const tgt = prepTarget();
+    sub = e < tgt ? "Stand by " + fmt(tgt) + ". " + fmt(tgt - e) + " to go." : "Past your " + fmt(tgt) + " target. Every second here comes out of the speech.";
+    if (e >= tgt) s = "warn";
+    if (half > R.lastBeep && half > 0){ R.lastBeep = half; beep(520,.07); }
+  } else if (R.phase === "speech"){
+    const rem = t - e;
+    label = "Speaking";
+    if (rem > 60){ s = "go"; num = String(Math.ceil(rem/60)); unit = "min left"; big = num + " minute" + (num === "1" ? "" : "s") + " left"; }
+    else if (rem > 30){ s = "warn"; num = "1"; unit = "min left"; big = "Last minute: conclude"; }
+    else if (rem > 0){ s = "warn"; num = "30"; unit = "seconds"; big = "30 seconds"; }
+    else if (rem > -30){ s = "stop"; num = "G"; unit = "grace"; big = "Grace period: " + fmt(30 + rem) + " left"; }
+    else { s = "stop"; num = "×"; unit = "over"; big = "Over 7:30 territory"; }
+    sub = rem > 60 ? "Conclusion should start by " + fmt(t - 60) + "." : rem > 0 ? "Restate prompt and thesis, review, call back. Finish by " + fmt(t - 10) + "." : rem > -30 ? "Wrap up now. Past " + fmt(t + 30) + " you cannot be ranked first." : "Past grace: in a real round you could not be ranked first.";
+    // beeps: each whole minute remaining, at t, and t+30
+    const m = rem > 0 ? Math.ceil(rem/60) : (rem > -30 ? 0 : -1);
+    if (R.lastBeep === -1) R.lastBeep = m;
+    if (m !== R.lastBeep){ R.lastBeep = m; if (m > 0) beep(880,.1); else if (m === 0) beep(988,.14,2); else beep(330,.3,3); }
+    if (rem <= 0) label = rem > -30 ? "Grace period" : "Over time";
+  } else if (R.phase === "done"){
+    const [v, c] = verdict(R.endAt, t); s = c === "go" ? "go" : c; label = "Round complete";
+    num = fmt(R.endAt); unit = v; big = v;
+    sub = R.mode === "rep" ? "Prep rep finished in " + fmt(R.endAt) + " against a " + fmt(prepTarget()) + " target." : "Prep " + fmt(R.speechAt) + ", speech " + fmt(R.endAt - R.speechAt) + ".";
+  }
+  ph.dataset.s = s === "go" ? "speech" : s; $("#phaseTxt").textContent = label;
+  card.dataset.s = s; $("#cardNum").textContent = num; $("#cardUnit").textContent = unit;
+  $("#cardNum").style.fontSize = num.length > 2 ? "2.6rem" : "";
+  $("#sigBig").textContent = big; $("#sigSub").textContent = sub;
+
+  // timeline
+  const pct = x => Math.min(100, Math.max(0, x/max*100)) + "%";
+  const tl = $("#tl");
+  if (!tl.dataset.built || tl.dataset.built !== t + "/" + prepTarget()){
+    tl.dataset.built = t + "/" + prepTarget();
+    let ticks = ""; for (let m=0; m<=t/60; m++) ticks += `<span class="tick" style="left:${m*60/max*100}%">${m}:00</span>`;
+    ticks += `<span class="tick last" style="left:100%">${fmt(max)}</span>`;
+    tl.innerHTML = `<div class="track">
+      <div class="zone z-prep" style="left:0;width:${pct(prepTarget())}"></div>
+      <div class="zone z-concl" style="left:${pct(t-60)};width:${50/max*100}%"></div>
+      <div class="zone z-buf" style="left:${pct(t-10)};width:${10/max*100}%"></div>
+      <div class="zone z-grace" style="left:${pct(t)};right:0"></div>
+      <div class="fill" id="fP"></div><div class="fill sp" id="fS"></div></div>
+      <div class="needle" id="needle"></div>${ticks}`;
+  }
+  const pe = R.speechAt !== null ? R.speechAt : e;
+  $("#fP").style.width = R.phase === "idle" ? "0" : pct(pe);
+  $("#fS").style.left = pct(pe); $("#fS").style.width = R.speechAt === null ? "0" : `calc(${pct(e)} - ${pct(pe)})`;
+  $("#needle").style.left = pct(e);
+
+  // live sections
+  if (R.phase === "prep" || R.phase === "choose") document.querySelectorAll(".bench li").forEach(li => {
+    const a = +li.dataset.a, b = +li.dataset.b; li.classList.toggle("now", e >= a && e < b); li.classList.toggle("past", e >= b);
+  });
+  if (R.phase === "speech") document.querySelectorAll(".map li").forEach(li => {
+    const a = +li.dataset.a, b = +li.dataset.b; li.classList.toggle("now", e >= a && e < b); li.classList.toggle("past", e >= b);
+  });
+}
+function tick(){ paintClock(); if (R.phase === "choose" || R.phase === "prep" || R.phase === "speech") requestAnimationFrame(tick); }
+
+/* ---------- round: controls + work surface ---------- */
+function renderControls(){
+  let h = "";
+  if (R.phase === "idle") h = `<button class="btn primary big" type="button" data-act="draw">Draw three prompts <kbd>Space</kbd></button>`;
+  else if (R.phase === "choose") h = `<button class="btn primary big" type="button" disabled>Pick a prompt to continue</button>`;
+  else if (R.phase === "prep") h = R.mode === "rep" ? `<button class="btn primary big" type="button" data-act="finish">Done: thesis and roadmap said <kbd>Space</kbd></button>` : `<button class="btn primary big" type="button" data-act="speak">Start speaking <kbd>Space</kbd></button>`;
+  else if (R.phase === "speech") h = `<button class="btn primary big" type="button" data-act="finish" style="background:var(--go);border-color:var(--go)">Finish speech <kbd>Space</kbd></button>`;
+  if (R.phase === "choose" || R.phase === "prep" || R.phase === "speech"){
+    h += R.confirmQuit ? `<div class="confirm"><span>Abandon this round? It won't be logged.</span><button class="btn danger" type="button" data-act="quitY">Abandon</button><button class="btn ghost" type="button" data-act="quitN">Keep going</button></div>`
+      : `<div class="sub"><button class="btn ghost" type="button" data-act="quit">Abandon round</button></div>`;
+  }
+  $("#controls").innerHTML = h;
+  const mb = $("#mbar"); mb.innerHTML = h; mb.hidden = currentView() !== "round" || R.phase === "done";
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
+  const a = b.dataset.act;
+  if (a === "draw") draw(); else if (a === "speak") startSpeech(); else if (a === "finish") finish();
+  else if (a === "quit"){ R.confirmQuit = true; renderControls(); }
+  else if (a === "quitN"){ R.confirmQuit = false; renderControls(); }
+  else if (a === "quitY") reset();
+});
+function promptHTML(p){ return `<div class="q">${p.by ? "“" + esc(p.t) + "”" : esc(p.t)}</div>${p.by ? `<div class="by">— ${esc(p.by)}</div>` : ""}`; }
+function bankList(){ return `<datalist id="bankDl">${all("example").map(x => `<option value="${esc(x.title)}"></option>`).join("")}</datalist>`; }
+function speechMap(){
+  const st = STRUCTS.find(s => s.id === R.structId), t = T(), S = R.speechAt;
+  const introEnd = S + 30, C = t - 60, n = st.pts.length, per = Math.max(20, (C - introEnd)/n);
+  const rows = [{a:S,b:introEnd,l:"Introduction",s:"AGD, read the prompt, thesis, roadmap" + (R.agd ? " · " + R.agd : "")}];
+  st.pts.forEach((p,i) => rows.push({a:introEnd+per*i, b:introEnd+per*(i+1), l:p, s:R.ex[i] || "Example, then analysis tied to the thesis"}));
+  rows.push({a:C, b:t-10, l:"Conclusion", s:"Prompt, thesis, review, callback"});
+  rows.push({a:t-10, b:t+600, l:"Buffer / grace", s:"Done by " + fmt(t)});
+  return `<ul class="map">${rows.map(r => `<li data-a="${r.a}" data-b="${r.b}"><span class="mono">${fmt(r.a)}</span><div><div class="lbl">${esc(r.l)}</div>${R.showOutline ? `<div class="sm">${esc(r.s)}</div>` : ""}</div></li>`).join("")}</ul>`;
+}
+function renderWork(){
+  const w = $("#work"); const s = settings();
+  if (R.phase === "idle"){
+    w.innerHTML = `<div class="panel stack">
+      <div><div class="eyebrow">New round</div><h2 style="margin-top:4px">Draw from the envelope</h2></div>
+      <div class="field"><label>Mode</label><div class="seg" role="group">
+        <button type="button" data-m="round" aria-pressed="${R.mode==="round"}">Full round</button>
+        <button type="button" data-m="rep" aria-pressed="${R.mode==="rep"}">Prep-only rep</button></div>
+        <p class="muted" style="font-size:.85rem">${R.mode === "round" ? "Prep and speak on one " + fmt(T()) + " clock, then score yourself." : "Draw, prep, say the thesis and roadmap aloud, stop. Trains speed of thesis and structure."}</p></div>
+      <div class="field"><label for="themeSel">Theme</label>
+        <select id="themeSel">${["Mixed", ...THEMES.map(t => t.name)].map(n => { const th = THEMES.find(t => t.name === n);
+          return `<option value="${esc(n)}" ${R.theme===n ? "selected" : ""}>${esc(n)} (${th ? th.items.length : ALL.length})</option>`; }).join("")}</select>
+        <p class="muted" style="font-size:.85rem">NSDA rounds are themed: all three prompts come from one subject area. ${ALL.length.toLocaleString()} prompts${libLoaded ? "" : " in the starter set"}; or <a href="#prompts">pick one from the library</a>.</p></div>
+      <label class="tog"><input type="checkbox" id="skipUsed" ${s.skipUsed ? "checked" : ""}>Skip prompts I've already practiced</label>
+      <div class="hint"><b>This week:</b> ${esc(WEEKS[s.week-1].txt)}</div>
+    </div>
+    ${todayCard()}`;
+    w.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { R.mode = b.dataset.m; renderWork(); });
+    $("#themeSel").onchange = e => { R.theme = e.target.value; };
+    $("#skipUsed").onchange = e => setSetting({skipUsed:e.target.checked});
+    return;
+  }
+  if (R.phase === "choose"){
+    w.innerHTML = `<div class="panel stack">
+      <div><div class="eyebrow">${esc(R.drawn[0].theme)} · clock is running</div><h2 style="margin-top:4px">Pick the one you can prove best</h2></div>
+      <div class="prompts">${R.drawn.map((p,i) => `<button type="button" class="prompt" data-i="${i}"><span class="n">${i+1}</span><div>${promptHTML(p)}</div></button>`).join("")}</div>
+      <div class="hint"><b>10-second test</b> for each: Can I say what it means in one sentence? Do I have two examples from different categories? Does it lead somewhere with stakes? Two yeses wins. If all fail, take the most open-ended one.</div>
+      <p class="muted" style="font-size:.85rem">Keys 1, 2, 3 pick a prompt.</p>
+    </div>`;
+    w.querySelectorAll("[data-i]").forEach(b => b.onclick = () => choose(+b.dataset.i));
+    return;
+  }
+  if (R.phase === "prep"){
+    const st = STRUCTS.find(x => x.id === R.structId), h = HINTS[R.chosen.type];
+    const tg = prepTarget();
+    const bench = [[0,10,"Pick a prompt"],[10,30,"Thesis + structure"],[30,60,"One example per point"],[60,75,"Attention-getter"],[75,90,"Run the roadmap, stand"]]
+      .map(([a,b,l]) => [a*tg/90, b*tg/90, l]);
+    w.innerHTML = `<div class="panel stack">
+      <div class="chosen">${promptHTML(R.chosen)}</div>
+      <div class="hint"><b>${esc(h[0])}:</b> ${esc(h[1])} Agree, disagree or qualify, and say which.</div>
+      <div class="field"><label for="pThesis">Thesis, one sentence</label><input type="text" id="pThesis" value="${esc(R.thesis)}" placeholder="What this tells us is…" autocomplete="off"></div>
+      <div class="field"><label>Structure</label><div class="chips">${STRUCTS.map(x => `<button type="button" class="chip" data-s="${x.id}" aria-pressed="${x.id===R.structId}">${esc(x.name)}</button>`).join("")}</div></div>
+      <div class="pts">${st.pts.map((p,i) => `<div class="field"><label for="pEx${i}">${esc(p)}: example</label><input type="text" id="pEx${i}" list="bankDl" data-x="${i}" value="${esc(R.ex[i]||"")}" placeholder="From your bank, different category each" autocomplete="off"></div>`).join("")}</div>
+      <div class="field"><label for="pAgd">Attention-getter (the conclusion calls back to it)</label><input type="text" id="pAgd" value="${esc(R.agd)}" autocomplete="off"></div>
+      ${bankList()}
+      <p class="muted" style="font-size:.82rem">A practice scratchpad. In a real round you speak with no notes.</p>
+    </div>
+    <div class="panel"><h3>Prep benchmarks, scaled to your ${fmt(tg)} target</h3>
+      <ul class="bench" style="margin-top:10px">${bench.map(([a,b,l]) => `<li data-a="${a}" data-b="${b}"><span class="mono">${fmt(a)}–${fmt(b)}</span><span>${l}</span></li>`).join("")}</ul></div>`;
+    const bind = (id, f) => { const el = document.getElementById(id); if (el) el.oninput = () => f(el.value); };
+    bind("pThesis", v => R.thesis = v); bind("pAgd", v => R.agd = v);
+    w.querySelectorAll("[data-x]").forEach(el => el.oninput = () => R.ex[+el.dataset.x] = el.value);
+    w.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { R.structId = b.dataset.s; renderWork(); });
+    paintClock(); return;
+  }
+  if (R.phase === "speech"){
+    w.innerHTML = `<div class="panel stack">
+      <div class="chosen">${promptHTML(R.chosen)}</div>
+      ${R.showOutline && R.thesis ? `<div class="hint"><b>Thesis:</b> ${esc(R.thesis)}</div>` : ""}
+      <div class="row" style="justify-content:space-between"><h3>Walk the structure</h3>
+        <button class="btn ghost" type="button" id="tOutline">${R.showOutline ? "Hide my notes" : "Show my notes"}</button></div>
+      <p class="muted" style="font-size:.85rem;margin-top:-6px">Each line is when to move to the next section. Take a few steps at every transition.</p>
+      ${speechMap()}
+    </div>`;
+    $("#tOutline").onclick = () => { R.showOutline = !R.showOutline; renderWork(); };
+    paintClock(); return;
+  }
+  if (R.phase === "done"){
+    const t = T(), [v,c] = verdict(R.endAt, t), sp = R.endAt - R.speechAt, rep = R.mode === "rep";
+    const prepVal = rep ? R.endAt : R.speechAt;
+    const notes = [];
+    if (prepVal > prepTarget()) notes.push(`Prep ran ${fmt(prepVal - prepTarget())} past your ${fmt(prepTarget())} target.`);
+    if (!rep && sp < 240) notes.push("Speech under 4:00 tends to look underdeveloped. Add analysis (why it matters), not a new example.");
+    if (!rep && R.endAt > t + 30) notes.push("Past grace: in a real round you could not be ranked first. Cut the last example's detail, never the conclusion.");
+    if (!rep && R.endAt <= t && R.endAt >= t - 20 && sp >= 240) notes.push("Ended in the 6:40–7:00 window. That's the target.");
+    w.innerHTML = `<div class="panel stack">
+      <div><div class="eyebrow">${rep ? "Prep rep" : "Ballot"} · ${esc(R.chosen ? R.chosen.theme : "")}</div><div class="chosen" style="margin-top:8px">${R.chosen ? promptHTML(R.chosen) : ""}</div></div>
+      <div class="summary">
+        <div><span class="eyebrow">Prep</span><b>${fmt(prepVal)}</b></div>
+        <div><span class="eyebrow">Speech</span><b>${rep ? "–" : fmt(sp)}</b></div>
+        <div><span class="eyebrow">Total</span><b>${fmt(R.endAt)}</b><span class="pill ${c}">${v}</span></div>
+      </div>
+      ${notes.length ? `<ul class="tight" style="margin:0">${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
+      ${rep ? "" : `<div class="stack" style="gap:8px"><h3>Score yourself, 1–5</h3>
+        ${[["org","Organization"],["ana","Analysis"],["del","Delivery"]].map(([k,l]) => `<div class="scoreRow"><span>${l}</span><div class="seg" role="group" aria-label="${l}">${[1,2,3,4,5].map(n => `<button type="button" data-k="${k}" data-n="${n}" aria-pressed="${R.scores[k]===n}">${n}</button>`).join("")}</div></div>`).join("")}</div>`}
+      <div class="field"><label for="rNotes">Notes for next time</label><textarea id="rNotes" placeholder="What worked, what to fix, examples you wished you had">${esc(R.notes)}</textarea></div>
+      <div class="row"><button class="btn primary" type="button" id="rSave">Save to log</button><button class="btn ghost" type="button" id="rDiscard">Discard</button></div>
+    </div>`;
+    w.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { R.scores[b.dataset.k] = +b.dataset.n; w.querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(x => x.setAttribute("aria-pressed", x === b)); });
+    $("#rNotes").oninput = e => R.notes = e.target.value;
+    $("#rSave").onclick = saveRound; $("#rDiscard").onclick = reset;
+  }
+}
+function todayCard(){
+  const s = settings(), today = dayKey(Date.now());
+  const ses = all("session").filter(x => x.date === today);
+  const rounds = ses.filter(x => x.type === "round").length;
+  const pct = Math.min(100, rounds / s.goal * 100);
+  return `<div class="panel"><div class="row" style="justify-content:space-between"><h3>Today</h3><span class="mono">${rounds} / ${s.goal} rounds</span></div>
+    <div class="meter"><i style="width:${pct}%"></i></div>
+    <p class="muted" style="font-size:.85rem;margin-top:8px">${ses.length ? ses.length + " session" + (ses.length > 1 ? "s" : "") + " logged today. " : ""}NSDA's core advice: at least one full timed speech a day, ideally three.</p></div>`;
+}
+
+/* ---------- progress ---------- */
+function streak(dates){
+  let d = new Date(); let k = dayKey(d.getTime());
+  if (!dates.has(k)){ d.setDate(d.getDate()-1); k = dayKey(d.getTime()); }
+  let n = 0; while (dates.has(k)){ n++; d.setDate(d.getDate()-1); k = dayKey(d.getTime()); }
+  return n;
+}
+let histF = "all";
+function renderProgress(){
+  const s = settings(), ses = all("session").sort((a,b) => b.ts - a.ts);
+  const rounds = ses.filter(x => x.type === "round");
+  const today = dayKey(Date.now());
+  const dates = new Set(ses.map(x => x.date));
+  const weekAgo = Date.now() - 7*864e5;
+  const wk = ses.filter(x => x.ts >= weekAgo);
+  const wkMin = wk.reduce((a,x) => a + (x.type === "drill" ? (x.minutes||0)*60 : (x.totalSec||0)), 0)/60;
+  const last10 = rounds.slice(0,10);
+  const avgPrep = last10.length ? last10.reduce((a,x) => a + x.prepSec, 0)/last10.length : null;
+  const todayRounds = rounds.filter(x => x.date === today).length;
+  $("#stats").innerHTML = `
+    <div class="panel stat"><div class="eyebrow">Today</div><div class="v">${todayRounds}<small> / ${s.goal} rounds</small></div><div class="meter"><i style="width:${Math.min(100,todayRounds/s.goal*100)}%"></i></div></div>
+    <div class="panel stat"><div class="eyebrow">Streak</div><div class="v">${streak(dates)}<small> ${streak(dates) === 1 ? "day" : "days"}</small></div><p class="muted" style="font-size:.8rem;margin-top:6px">Any logged practice counts</p></div>
+    <div class="panel stat"><div class="eyebrow">Last 7 days</div><div class="v">${wk.filter(x=>x.type==="round").length}<small> rounds</small></div><p class="muted" style="font-size:.8rem;margin-top:6px">${Math.round(wkMin)} min practiced · ${wk.filter(x=>x.type==="rep").length} reps</p></div>
+    <div class="panel stat"><div class="eyebrow">Avg prep, last 10</div><div class="v mono" style="font-family:var(--f-mono);font-weight:500">${avgPrep === null ? "–" : fmt(avgPrep)}</div><p class="muted" style="font-size:.8rem;margin-top:6px">Target ${fmt(prepTarget())} (week ${s.week})</p></div>`;
+
+  // heatmap: 18 weeks ending this Saturday
+  const counts = {}; ses.forEach(x => counts[x.date] = (counts[x.date]||0) + 1);
+  const end = new Date(); end.setHours(0,0,0,0); end.setDate(end.getDate() + (6 - end.getDay()));
+  const start = new Date(end); start.setDate(start.getDate() - 18*7 + 1);
+  let cells = "", active = 0;
+  for (let d = new Date(start); d <= end; d.setDate(d.getDate()+1)){
+    const k = dayKey(d.getTime()), n = counts[k] || 0, fut = d.getTime() > Date.now();
+    if (n) active++;
+    const l = n === 0 ? "" : n === 1 ? "l1" : n === 2 ? "l2" : n === 3 ? "l3" : "l4";
+    cells += `<i class="${l}${k === today ? " today" : ""}" title="${k}: ${n} session${n===1?"":"s"}" ${fut ? 'style="opacity:.3"' : ""}></i>`;
+  }
+  $("#heat").innerHTML = cells; $("#heatCap").textContent = active + " active days in 18 weeks";
+
+  // prep chart
+  const pc = rounds.slice(0,14).reverse();
+  if (!pc.length) $("#prepChart").innerHTML = `<div class="empty" style="margin-top:12px">Finish a full round to see your prep times here.</div>`;
+  else {
+    const W = 600, H = 170, L = 38, B = 22, top = 10, tgt = prepTarget();
+    const ymax = Math.max(180, ...pc.map(x => x.prepSec)); const y = v => top + (H - B - top) * (1 - v/ymax);
+    const bw = (W - L - 10) / 14;
+    let g = "";
+    for (let v = 0; v <= ymax; v += 60) g += `<line x1="${L}" x2="${W-6}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
+    pc.forEach((x,i) => { const over = x.prepSec > (x.target || tgt);
+      g += `<rect x="${L + i*bw + 4}" y="${y(x.prepSec)}" width="${bw - 8}" height="${y(0) - y(x.prepSec)}" rx="3" fill="${over ? "var(--warn)" : "var(--accent)"}"><title>${esc(x.prompt)}: ${fmt(x.prepSec)}</title></rect>`;
+      if (i === pc.length - 1) g += `<text x="${L + i*bw + bw/2}" y="${y(x.prepSec) - 5}" text-anchor="middle" style="fill:var(--ink)">${fmt(x.prepSec)}</text>`; });
+    g += `<line x1="${L}" x2="${W-6}" y1="${y(tgt)}" y2="${y(tgt)}" stroke="var(--ink)" stroke-dasharray="5 4" stroke-width="1.2"/>`;
+    g += `<text x="${L+2}" y="${H-4}">oldest</text><text x="${W-6}" y="${H-4}" text-anchor="end">latest</text>`;
+    $("#prepChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Prep time per round">${g}</svg>`;
+  }
+
+  // ramp + settings
+  $("#ramp").innerHTML = WEEKS.map((w,i) => `<button type="button" data-w="${i+1}" aria-pressed="${s.week===i+1}"><b>Week ${i+1}</b><span>${fmt(w.p)} prep</span></button>`).join("");
+  $("#ramp").querySelectorAll("[data-w]").forEach(b => b.onclick = () => { const w = +b.dataset.w; setSetting({week:w, goal:Math.max(settings().goal, WEEKS[w-1].g)}); });
+  $("#goalSeg").innerHTML = [1,2,3].map(n => `<button type="button" data-g="${n}" aria-pressed="${s.goal===n}">${n}</button>`).join("");
+  $("#goalSeg").querySelectorAll("[data-g]").forEach(b => b.onclick = () => setSetting({goal:+b.dataset.g}));
+  $("#soundOn").setAttribute("aria-pressed", !!s.sound); $("#soundOff").setAttribute("aria-pressed", !s.sound);
+  $("#weekNote").textContent = WEEKS[s.week-1].txt;
+
+  // scores
+  const sc = rounds.filter(x => x.scores && x.scores.org).slice(0,10);
+  $("#scoreAvg").innerHTML = sc.length ? [["org","Organization"],["ana","Analysis"],["del","Delivery"]].map(([k,l]) => {
+    const vals = sc.map(x => x.scores[k]).filter(Boolean); const a = vals.reduce((p,v) => p+v, 0) / (vals.length || 1);
+    return `<div class="r"><span>${l}</span><div class="meter" style="margin:0"><i style="width:${a/5*100}%"></i></div><span class="mono">${a.toFixed(1)}</span></div>`; }).join("")
+    : `<div class="empty">Scores from your ballots show up here.</div>`;
+
+  // history
+  document.querySelectorAll("#histFilter button").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === histF));
+  const hs = ses.filter(x => histF === "all" || x.type === histF).slice(0, 60);
+  $("#hist").innerHTML = hs.length ? hs.map(x => {
+    const d = new Date(x.ts); const dt = d.toLocaleDateString(undefined,{month:"short",day:"numeric"}) + " " + d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+    let title, meta = "";
+    if (x.type === "drill"){ title = esc(x.drill); meta = `<span class="pill n">Drill</span><span class="pill n">${x.minutes} min</span>${x.notes ? `<span class="muted" style="font-size:.85rem">${esc(x.notes)}</span>` : ""}`; }
+    else {
+      title = esc(x.prompt) + (x.by ? ` <span class="muted" style="font-weight:400">— ${esc(x.by)}</span>` : "");
+      const [v,c] = verdict(x.totalSec, x.format || 420);
+      meta = `<span class="pill n">${x.type === "rep" ? "Prep rep" : "Round"}</span><span class="pill ${x.prepSec > (x.target||120) ? "warn" : "go"}">Prep ${fmt(x.prepSec)}</span>`
+        + (x.type === "round" ? `<span class="pill n">Speech ${fmt(x.speechSec)}</span><span class="pill ${c}">${fmt(x.totalSec)} · ${v}</span>` : "")
+        + (x.structure ? `<span class="pill n">${esc(x.structure)}</span>` : "")
+        + (x.scores && x.scores.org ? `<span class="pill n">O${x.scores.org} · A${x.scores.ana} · D${x.scores.del}</span>` : "");
+      if (x.thesis) meta += `<div class="muted" style="font-size:.85rem;width:100%">Thesis: ${esc(x.thesis)}</div>`;
+      if (x.notes) meta += `<div class="muted" style="font-size:.85rem;width:100%">Notes: ${esc(x.notes)}</div>`;
+    }
+    return `<div class="hrow"><span class="d">${esc(dt)}</span><div style="min-width:0"><div class="p">${title}</div><div class="meta">${meta}</div></div>
+      <button class="btn ghost danger" type="button" data-del="${esc(x.id)}" style="padding:6px 10px;font-size:.82rem">${pendingDel === x.id ? "Confirm delete" : "Delete"}</button></div>`;
+  }).join("") : `<div class="empty">Nothing logged yet. Run a round from the Round tab, or log a drill above.</div>`;
+  $("#hist").querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    const id = b.dataset.del; if (pendingDel === id){ pendingDel = null; del(id); } else { pendingDel = id; renderProgress(); setTimeout(() => { if (pendingDel === id){ pendingDel = null; renderProgress(); } }, 4000); } });
+}
+let pendingDel = null;
+
+/* ---------- bank ---------- */
+let exCat = "All", exQ = "", editId = null, pendingExDel = null;
+function renderBank(){
+  const ex = all("example").sort((a,b) => (a.title||"").localeCompare(b.title||""));
+  const total = ex.length;
+  $("#covTotal").textContent = total + " / 40–60";
+  $("#covMeter").style.width = Math.min(100, total/60*100) + "%";
+  const maxC = Math.max(6, ...CATS.map(c => ex.filter(x => x.category === c).length));
+  $("#cov").innerHTML = CATS.map(c => { const n = ex.filter(x => x.category === c).length;
+    return `<div class="r${n < 3 ? " thin" : ""}"><span>${esc(c)}</span><div class="bar"><i style="width:${n/maxC*100}%"></i></div><span class="mono">${n}</span></div>`; }).join("")
+    + `<p class="muted" style="font-size:.8rem;margin-top:4px">Amber bars are thin (under 3). Use no two examples from the same category in one speech.</p>`;
+  $("#exFilter").innerHTML = ["All", ...CATS].map(c => `<button type="button" class="chip" data-c="${esc(c)}" aria-pressed="${exCat===c}">${esc(c)}</button>`).join("");
+  $("#exFilter").querySelectorAll("[data-c]").forEach(b => b.onclick = () => { exCat = b.dataset.c; renderBank(); });
+  const q = exQ.trim().toLowerCase();
+  const list = ex.filter(x => (exCat === "All" || x.category === exCat) && (!q || [x.title,x.facts,x.themes].join(" ").toLowerCase().includes(q)));
+  $("#exList").innerHTML = list.length ? list.map(x => `<div class="excard"><div class="h"><div><div class="t">${esc(x.title)}</div><span class="pill n" style="margin-top:4px;display:inline-block">${esc(x.category)}</span></div>
+      <div class="row" style="gap:4px"><button class="btn ghost" type="button" data-ed="${esc(x.id)}" style="padding:5px 10px;font-size:.82rem">Edit</button><button class="btn ghost danger" type="button" data-xd="${esc(x.id)}" style="padding:5px 10px;font-size:.82rem">${pendingExDel === x.id ? "Confirm" : "Delete"}</button></div></div>
+      ${x.facts ? `<div class="facts">${esc(x.facts)}</div>` : ""}
+      ${x.themes ? `<div class="themes">${String(x.themes).split(",").map(t => t.trim()).filter(Boolean).map(t => `<span class="pill n">${esc(t)}</span>`).join("")}</div>` : ""}</div>`).join("")
+    : `<div class="empty">${total ? "No examples match." : "Your bank is empty. Add your first example: a story you can tell in 30 seconds, with facts you're sure of and three themes it can prove."}</div>`;
+  $("#exList").querySelectorAll("[data-ed]").forEach(b => b.onclick = () => openEx(b.dataset.ed));
+  $("#exList").querySelectorAll("[data-xd]").forEach(b => b.onclick = () => { const id = b.dataset.xd; if (pendingExDel === id){ pendingExDel = null; del(id); } else { pendingExDel = id; renderBank(); setTimeout(() => { if (pendingExDel === id){ pendingExDel = null; renderBank(); } }, 4000); } });
+}
+function openEx(id){
+  editId = id || null; const x = id ? store.items.get(id) : null;
+  $("#exFormTitle").textContent = id ? "Edit example" : "New example";
+  $("#exTitle").value = x ? x.title : ""; $("#exCat").value = x ? x.category : (exCat !== "All" ? exCat : CATS[0]);
+  $("#exFacts").value = x ? x.facts || "" : ""; $("#exThemes").value = x ? x.themes || "" : "";
+  $("#exForm").hidden = false; $("#exTitle").focus();
+}
+
+/* ---------- prompt library ---------- */
+let libN = 60;
+function libFiltered(){
+  const q = $("#libQ").value.trim().toLowerCase(), th = $("#libTheme").value, hide = $("#libUnused").checked, u = hide ? usedSet() : null;
+  return ALL.filter(p => (th === "All" || p.theme === th) && (!q || (p.t + " " + p.by + " " + p.theme).toLowerCase().includes(q)) && (!u || !u.has(p.t)));
+}
+function renderLibrary(){
+  const sel = $("#libTheme"), cur = sel.value || "All";
+  const opts = ["All", ...THEMES.map(t => t.name)];
+  if (sel.options.length !== opts.length) sel.innerHTML = opts.map(n => `<option value="${esc(n)}">${n === "All" ? "All themes" : esc(n)}</option>`).join("");
+  sel.value = opts.includes(cur) ? cur : "All";
+  const list = libFiltered(), u = usedSet();
+  $("#libCount").textContent = ALL.length.toLocaleString() + " prompts in " + THEMES.length + " themes" + (list.length !== ALL.length ? " · " + list.length.toLocaleString() + " match" : "");
+  $("#libList").innerHTML = list.length ? list.slice(0, libN).map(p => `<div class="lrow"><div style="min-width:0"><div class="q">${p.by && p.type === "quote" ? "“" + esc(p.t) + "”" : esc(p.t)}</div>
+      <div class="sm">${p.by ? `<span>${esc(p.by)}</span><span>·</span>` : ""}<span>${esc(p.theme)}</span>${u.has(p.t) ? `<span class="pill go">Practiced</span>` : ""}</div></div>
+      <button class="btn" type="button" data-pi="${ALL.indexOf(p)}">Practice</button></div>`).join("")
+    : `<div class="empty">No prompts match. Try another word or theme.</div>`;
+  $("#libMore").hidden = list.length <= libN;
+  $("#libDraw").disabled = list.length < 1;
+}
+$("#libList").addEventListener("click", e => { const b = e.target.closest("[data-pi]"); if (!b) return; if (R.phase !== "idle" && R.phase !== "done") { location.hash = "round"; return; } startWith(ALL[+b.dataset.pi]); });
+["libQ","libTheme","libUnused"].forEach(id => $("#" + id).addEventListener(id === "libQ" ? "input" : "change", () => { libN = 60; renderLibrary(); }));
+$("#libMore").onclick = () => { libN += 60; renderLibrary(); };
+$("#libDraw").onclick = () => { if (R.phase !== "idle" && R.phase !== "done") { location.hash = "round"; return; } R.theme = $("#libTheme").value === "All" ? "Mixed" : $("#libTheme").value; draw(libFiltered()); };
+
+/* ---------- render all ---------- */
+function renderAll(){
+  const v = currentView();
+  if (v === "progress") renderProgress();
+  if (v === "bank") renderBank();
+  if (v === "prompts") renderLibrary();
+  if (v === "round" && R.phase === "idle") renderWork();
+  paintClock();
+}
+const VIEWS = ["round","prompts","progress","bank","guide"];
+function currentView(){ const h = location.hash.slice(1); return VIEWS.includes(h) ? h : "round"; }
+function route(){
+  const v = currentView();
+  VIEWS.forEach(x => $("#view-" + x).hidden = x !== v);
+  document.querySelectorAll("nav.tabs a").forEach(a => a.dataset.v === v ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
+  renderAll(); renderControls();
+}
+
+/* ---------- wiring ---------- */
+$("#fmt420").onclick = () => { if (R.phase === "idle" || R.phase === "done") setSetting({format:420}); };
+$("#fmt360").onclick = () => { if (R.phase === "idle" || R.phase === "done") setSetting({format:360}); };
+$("#soundOn").onclick = () => { setSetting({sound:true}); beep(660,.08); };
+$("#soundOff").onclick = () => setSetting({sound:false});
+document.querySelectorAll("#histFilter button").forEach(b => b.onclick = () => { histF = b.dataset.f; renderProgress(); });
+$("#drillForm").addEventListener("submit", e => { e.preventDefault();
+  const m = Math.max(1, Math.min(240, parseInt($("#drillMin").value, 10) || 0)); const ts = Date.now();
+  put(uid("s_"), {kind:"session", type:"drill", ts, date:dayKey(ts), drill:$("#drillType").value, minutes:m, notes:$("#drillNote").value.trim()});
+  $("#drillNote").value = ""; });
+$("#exCat").innerHTML = CATS.map(c => `<option>${esc(c)}</option>`).join("");
+$("#addEx").onclick = () => openEx(null);
+$("#exCancel").onclick = () => { $("#exForm").hidden = true; editId = null; };
+$("#exForm").addEventListener("submit", e => { e.preventDefault();
+  const title = $("#exTitle").value.trim(); if (!title) return;
+  const prev = editId ? store.items.get(editId) : null;
+  put(editId || uid("e_"), {kind:"example", title, category:$("#exCat").value, facts:$("#exFacts").value.trim(), themes:$("#exThemes").value.trim(), ts: prev ? prev.ts : Date.now()});
+  $("#exForm").hidden = true; editId = null; });
+$("#exSearch").oninput = e => { exQ = e.target.value; renderBank(); };
+$("#drillGo").onclick = () => {
+  const ex = all("example"), out = $("#drillOut");
+  const prompts = shuffle([...THEMES.find(t => t.name === "Abstract words").items, ...THEMES.find(t => t.name === "Proverbs").items]).slice(0,3);
+  const e = ex.length ? pick(ex) : null;
+  out.innerHTML = `<div class="excard"><div class="eyebrow">Your example</div><div class="t" style="margin-top:2px">${e ? esc(e.title) : "Add an example to your bank first"}</div></div>
+    <ol class="tight">${prompts.map(p => `<li>${esc(p.t)}</li>`).join("")}</ol>`;
+};
+$("#structTbl").innerHTML = STRUCTS.map(s => `<tr><td><b>${esc(s.name)}</b><div class="muted" style="font-size:.8rem">${esc(s.pts.join(" · "))}</div></td><td>${esc(s.best)}</td></tr>`).join("");
+const CK = "sevenMinutes.checklist";
+function renderChecks(){ const c = lsGet(CK) || {}; $("#checklist").innerHTML = CHECKS.map((t,i) => `<label><input type="checkbox" id="ck${i}" data-i="${i}" ${c[i] ? "checked" : ""}><span>${esc(t)}</span></label>`).join("");
+  $("#checklist").querySelectorAll("input").forEach(el => el.onchange = () => { const c2 = lsGet(CK) || {}; c2[el.dataset.i] = el.checked; lsSet(CK, c2); }); }
+$("#clearCheck").onclick = () => { lsSet(CK, {}); renderChecks(); };
+renderChecks();
+
+document.addEventListener("keydown", e => {
+  if (currentView() !== "round") return;
+  const tag = (e.target.tagName || "").toLowerCase(); if (tag === "input" || tag === "textarea" || tag === "select") return;
+  if (e.code === "Space" && !(tag === "button")){
+    e.preventDefault();
+    if (R.phase === "idle") draw(); else if (R.phase === "prep") (R.mode === "rep" ? finish() : startSpeech()); else if (R.phase === "speech") finish();
+  }
+  if (R.phase === "choose" && ["1","2","3"].includes(e.key)) choose(+e.key - 1);
+});
+window.addEventListener("hashchange", route);
+/* ---------- backup ---------- */
+$("#bkExport").onclick = () => {
+  const data = JSON.stringify({app:"seven-minutes", version:1, exported:new Date().toISOString(), items:Object.fromEntries(store.items)}, null, 1);
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], {type:"application/json"}));
+  a.download = "seven-minutes-backup-" + dayKey(Date.now()) + ".json"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  $("#bkMsg").textContent = "Backup saved: " + store.items.size + (store.items.size === 1 ? " record." : " records.");
+};
+$("#bkFile").onchange = e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  f.text().then(t => {
+    const d = JSON.parse(t); const items = d && d.items;
+    if (!items || typeof items !== "object") throw new Error("not a backup");
+    let n = 0; for (const [k,v] of Object.entries(items)) if (v && typeof v === "object" && ["session","example","settings"].includes(v.kind)) { store.items.set(k, v); n++; }
+    saveLocal(); renderAll(); $("#bkMsg").textContent = "Imported " + n + (n === 1 ? " record." : " records.")+" Anything already here with the same ID was replaced.";
+  }).catch(() => { $("#bkMsg").textContent = "That file isn't a Seven Minutes backup. Choose a file you exported from this app."; });
+  e.target.value = "";
+};
+
+setSync(); route(); renderControls(); renderWork();
+connect();
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
+if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>
