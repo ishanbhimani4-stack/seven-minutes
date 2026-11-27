@@ -277,6 +277,12 @@ ol.tight,ul.tight{margin:8px 0 0;padding-left:20px;display:grid;gap:4px;font-siz
 .rate button{border:1px solid var(--line);background:var(--surface2);border-radius:6px;padding:9px 0;font-weight:600;cursor:pointer;font-family:var(--f-mono);font-variant-numeric:tabular-nums;min-width:0}
 .rate button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .rate-ends{display:flex;justify-content:space-between;font-size:.76rem;color:var(--muted);margin-top:4px}
+.totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+@media (max-width:760px){.totals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.totals > div{background:var(--surface2);border-radius:8px;padding:12px 14px;min-width:0}
+.totals .v{font-family:var(--f-display);font-weight:800;font-size:1.8rem;line-height:1.1;margin-top:2px}
+.totals .v small{font-size:.5em;color:var(--muted);font-weight:600}
+.totals .sub{font-size:.8rem;color:var(--muted);margin-top:4px}
 .notice{font-size:.84rem;background:var(--warn-soft);color:var(--ink);border-radius:8px;padding:8px 12px;margin-bottom:16px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -352,6 +358,10 @@ ol.tight,ul.tight{margin:8px 0 0;padding-left:20px;display:grid;gap:4px;font-siz
   <!-- PROGRESS -->
   <section id="view-progress" hidden>
     <div class="stats" id="stats"></div>
+    <div class="panel" style="margin-top:12px">
+      <h3>Totals</h3>
+      <div class="totals" id="totals"></div>
+    </div>
     <div class="grid2">
       <div class="panel">
         <div class="row" style="justify-content:space-between"><h3>Practice calendar</h3><span class="muted" style="font-size:.82rem" id="heatCap"></span></div>
@@ -991,8 +1001,25 @@ function renderProgress(){
   $("#stats").innerHTML = `
     <div class="panel stat"><div class="eyebrow">Today</div><div class="v">${todayRounds}<small> / ${s.goal} rounds</small></div><div class="meter"><i style="width:${Math.min(100,todayRounds/s.goal*100)}%"></i></div></div>
     <div class="panel stat"><div class="eyebrow">Streak</div><div class="v">${streak(dates)}<small> ${streak(dates) === 1 ? "day" : "days"}</small></div><p class="muted" style="font-size:.8rem;margin-top:6px">Any logged practice counts</p></div>
-    <div class="panel stat"><div class="eyebrow">Last 7 days</div><div class="v">${wk.filter(x=>x.type==="round").length}<small> rounds</small></div><p class="muted" style="font-size:.8rem;margin-top:6px">${Math.round(wkMin)} min practiced · ${wk.filter(x=>x.type==="rep").length} reps</p></div>
+    <div class="panel stat"><div class="eyebrow">Last 7 days</div><div class="v">${wk.filter(x=>x.type==="round").length}<small> ${wk.filter(x=>x.type==="round").length === 1 ? "round" : "rounds"}</small></div><p class="muted" style="font-size:.8rem;margin-top:6px">${Math.round(wkMin)} min practiced · ${wk.filter(x=>x.type==="rep").length} reps</p></div>
     <div class="panel stat"><div class="eyebrow">Avg prep, last 10</div><div class="v mono" style="font-family:var(--f-mono);font-weight:500">${avgPrep === null ? "–" : fmt(avgPrep)}</div><p class="muted" style="font-size:.8rem;margin-top:6px">Target ${fmt(prepTarget())} (week ${s.week})</p></div>`;
+
+  // totals: calendar week (Sun–Sat), month, year, all time
+  const d0 = new Date(); d0.setHours(0,0,0,0);
+  const wkStart = new Date(d0); wkStart.setDate(d0.getDate() - d0.getDay());
+  const moStart = new Date(d0.getFullYear(), d0.getMonth(), 1), yrStart = new Date(d0.getFullYear(), 0, 1);
+  const sum = list => {
+    const r = list.filter(x => x.type === "round").length, p = list.filter(x => x.type === "rep").length, d = list.filter(x => x.type === "drill").length;
+    const min = Math.round(list.reduce((a,x) => a + (x.type === "drill" ? (x.minutes||0)*60 : (x.totalSec||0)), 0) / 60);
+    return {n:list.length, r, p, d, min};
+  };
+  const fmtMin = m => m >= 60 ? Math.floor(m/60) + " h " + (m%60) + " min" : m + " min";
+  const monthName = d0.toLocaleDateString(undefined, {month:"long"});
+  $("#totals").innerHTML = [["This week", ses.filter(x => x.ts >= wkStart.getTime())], ["This " + monthName, ses.filter(x => x.ts >= moStart.getTime())],
+    [String(d0.getFullYear()), ses.filter(x => x.ts >= yrStart.getTime())], ["All time", ses]].map(([l, list]) => { const t = sum(list);
+    return `<div><div class="eyebrow">${esc(l)}</div><div class="v">${t.n}<small> ${t.n === 1 ? "session" : "sessions"}</small></div>
+      <div class="sub">${t.r} ${t.r === 1 ? "round" : "rounds"} · ${t.p} ${t.p === 1 ? "rep" : "reps"} · ${t.d} ${t.d === 1 ? "drill" : "drills"}</div>
+      <div class="sub">${fmtMin(t.min)} practiced</div></div>`; }).join("");
 
   // heatmap: 18 weeks ending this Saturday
   const counts = {}; ses.forEach(x => counts[x.date] = (counts[x.date]||0) + 1);
@@ -1005,7 +1032,7 @@ function renderProgress(){
     const l = n === 0 ? "" : n === 1 ? "l1" : n === 2 ? "l2" : n === 3 ? "l3" : "l4";
     cells += `<i class="${l}${k === today ? " today" : ""}" title="${k}: ${n} session${n===1?"":"s"}" ${fut ? 'style="opacity:.3"' : ""}></i>`;
   }
-  $("#heat").innerHTML = cells; $("#heatCap").textContent = active + " active days in 18 weeks";
+  $("#heat").innerHTML = cells; $("#heatCap").textContent = active + (active === 1 ? " active day" : " active days") + " in 18 weeks";
 
   // prep chart
   const pc = rounds.slice(0,14).reverse();

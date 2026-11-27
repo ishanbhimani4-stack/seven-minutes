@@ -1,6 +1,6 @@
 // Seven Minutes service worker: works fully offline after the first visit.
 // Bump VERSION whenever you change any app file so phones pick up the update.
-const VERSION = "v4";
+const VERSION = "v5";
 const SHELL = "seven-shell-" + VERSION;
 const FONTS = "seven-fonts";
 const FILES = [
