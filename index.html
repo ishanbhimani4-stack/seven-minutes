@@ -649,31 +649,6 @@ function setSync(){
   const s = $("#sync"); s.classList.toggle("cloud", store.mode === "cloud");
   s.querySelector("span").textContent = store.mode === "cloud" ? "Saved to your account" : "Saved on this device";
 }
-async function connect(){
-  if (!window.claude || !window.claude.use) return;
-  try {
-    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
-    if (!db || !user) return;
-    const id = await user.id(); if (!id) return;
-    const col = db.collection("data/users/" + id);
-    let first = true;
-    const timer = setTimeout(() => { if (first) showNotice("Your saved practice is taking a while to load. Anything you log now stays in this browser."); }, 10000);
-    col.onSnapshot(snap => {
-      clearTimeout(timer);
-      const cloud = new Map(snap.docs.map(d => [d.id, d.data()]));
-      if (first){
-        first = false;
-        const local = store.items;
-        store.col = col; store.mode = "cloud";
-        // carry over anything logged before the account connected
-        for (const [k,v] of local) if (!cloud.has(k)) { cloud.set(k, v); col.doc(k).set(v).catch(()=>{}); }
-        lsSet(LS, {});
-        $("#notice").hidden = true;
-      }
-      store.items = cloud; setSync(); renderAll();
-    }, () => { clearTimeout(timer); });
-  } catch(e){}
-}
 const all = kind => [...store.items.entries()].filter(([,v]) => v && v.kind === kind).map(([id,v]) => ({id, ...v}));
 function settings(){ return Object.assign({week:1, format:420, goal:1, sound:true, skipUsed:true}, store.items.get("settings") || {}); }
 const usedSet = () => new Set(all("session").map(x => x.prompt).filter(Boolean));
